@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>यादों का संसार | एक स्मृति</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Noto Serif Devanagari", serif;
+      background: #fbf7ef;
+      color: #51402e;
+      text-align: center;
+    }
+
+    header {
+      padding: 25px 15px;
+      background: #f1e5d0;
+      border-bottom: 1px solid #d8c29e;
+    }
+
+    .back {
+      display: inline-block;
+      margin-bottom: 18px;
+      color: #80613c;
+      text-decoration: none;
+      font-size: 15px;
+    }
+
+    h1 {
+      font-size: 30px;
+      margin: 8px 0;
+      color: #78552f;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: #8b765c;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: auto;
+      padding: 30px 16px;
+    }
+
+    .intro {
+      line-height: 1.9;
+      margin: 0 auto 28px;
+      max-width: 650px;
+      color: #75634e;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .photo-card {
+      background: #fffdf8;
+      border: 1px solid #e5d5b9;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 5px 16px rgba(90, 65, 35, 0.08);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      border-radius: 9px;
+      display: block;
+    }
+
+    .placeholder {
+      height: 240px;
+      border-radius: 9px;
+      background: #f2eadc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a18a69;
+      font-size: 17px;
+    }
+
+    .photo-card p {
+      margin: 13px 5px 5px;
+      font-size: 16px;
+    }
+
+    footer {
+      padding: 22px 12px;
+      color: #917b5e;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <a class="back" href="index.html">← मुख्य पृष्ठ पर वापस जाएँ</a>
+    <h1>यादों का संसार</h1>
+    <div class="subtitle">हमारी प्यारी दादी माँ — श्रीमती शैला देवी</div>
+  </header>
+
+  <main>
+    <p class="intro">
+      कुछ यादें तस्वीरों में बस जाती हैं और हमेशा हमारे साथ रहती हैं।
+      दादी माँ के जीवन के अनमोल पलों को समर्पित यह छोटा-सा यादों का संसार।
+    </p>
+
+    <section class="gallery">
+
+      <div class="photo-card">
+        <div class="placeholder">तस्वीर जल्द आएगी</div>
+        <p>दादी माँ की प्यारी मुस्कान</p>
+      </div>
+
+      <div class="photo-card">
+        <div class="placeholder">तस्वीर जल्द आएगी</div>
+        <p>परिवार के साथ अनमोल पल</p>
+      </div>
+
+      <div class="photo-card">
+        <div class="placeholder">तस्वीर जल्द आएगी</div>
+        <p>जीवन की खूबसूरत यादें</p>
+      </div>
+
+      <div class="photo-card">
+        <div class="placeholder">तस्वीर जल्द आएगी</div>
+        <p>हमेशा दिल में</p>
+      </div>
+
+    </section>
+  </main>
+
+  <footer>
+    स्नेह और श्रद्धा के साथ — एक स्मृति
+  </footer>
+
+</body>
+</html>
