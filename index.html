@@ -506,28 +506,24 @@ footer {
 
     <div class="cards">
 
-        <!-- BOOK PAGE -->
         <a href="book.html" class="card">
             <div class="icon">📖</div>
             <h3>उनकी जीवन गाथा</h3>
             <p>पढ़िए उनकी पूरी कहानी, एक खूबसूरत किताब के रूप में।</p>
         </a>
 
-        <!-- VIDEO PAGE -->
         <a href="videos.html" class="card">
             <div class="icon">🎥</div>
             <h3>यादों के कुछ पल</h3>
             <p>देखिए उनके जीवन से जुड़ी तस्वीरें और वीडियो।</p>
         </a>
 
-        <!-- PHOTOS PAGE -->
         <a href="photos.html" class="card">
             <div class="icon">🖼️</div>
             <h3>तस्वीरों का सफ़र</h3>
             <p>उनकी जिंदगी के अनमोल पलों की एक झलक।</p>
         </a>
 
-        <!-- DIL KI BAAT PAGE -->
         <a href="dil-ki-baat.html" class="card">
             <div class="icon">💌</div>
             <h3>दिल की बात</h3>
@@ -596,32 +592,137 @@ footer {
 </footer>
 
 <script>
-let diyaCount = 0;
-let flowerCount = 0;
+/* GOOGLE SHEETS COUNTER CONNECTION */
+
+const COUNTER_URL = "https://script.google.com/macros/s/AKfycbzid6o5buFCMoFMy3aai_L459aoRzRYBv7uURSKvJyR3TDc06SzJ6XcGZYwHDl8meHY/exec";
+
 let bouquetCount = 0;
+let requestNumber = 0;
+
+/* UPDATE THE THREE COUNTERS */
+
+function updateCounters(data) {
+    if (!data) return;
+
+    document.getElementById("visitorCount").textContent =
+        data.visitors ?? 0;
+
+    document.getElementById("diyaCount").textContent =
+        data.diyas ?? 0;
+
+    document.getElementById("flowerCount").textContent =
+        data.flowers ?? 0;
+}
+
+/* READ SHARED TOTALS USING READ-ONLY JSONP */
+
+function readCounters() {
+    const callback = "ekSmritiRead" + (++requestNumber);
+
+    window[callback] = function(data) {
+        updateCounters(data);
+        delete window[callback];
+    };
+
+    const script = document.createElement("script");
+    script.src = COUNTER_URL + "?callback=" + callback;
+
+    script.onerror = function() {
+        delete window[callback];
+        script.remove();
+    };
+
+    document.body.appendChild(script);
+}
+
+/* SEND COUNTER CHANGES THROUGH POST */
+
+function sendCounterAction(action, device) {
+    const frameName = "ekSmritiFrame" + (++requestNumber);
+
+    const frame = document.createElement("iframe");
+    frame.name = frameName;
+    frame.style.display = "none";
+    document.body.appendChild(frame);
+
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = COUNTER_URL;
+    form.target = frameName;
+    form.style.display = "none";
+
+    function addField(name, value) {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = value;
+        form.appendChild(input);
+    }
+
+    addField("action", action);
+
+    if (device) {
+        addField("device", device);
+    }
+
+    document.body.appendChild(form);
+    form.submit();
+    form.remove();
+
+    // Read updated totals after the server processes the request.
+    setTimeout(readCounters, 1500);
+    setTimeout(readCounters, 3500);
+
+    setTimeout(function() {
+        frame.remove();
+    }, 10000);
+}
+
+/* CREATE A BROWSER ID FOR THE DIYA LIMIT */
+
+function getDiyaDeviceId() {
+    let id = localStorage.getItem("ekSmritiDiyaDevice");
+
+    if (!id) {
+        id = "d" + (
+            window.crypto && crypto.randomUUID
+                ? crypto.randomUUID()
+                : Math.random().toString(36).slice(2) + Date.now()
+        );
+
+        localStorage.setItem("ekSmritiDiyaDevice", id);
+    }
+
+    return id;
+}
+
+/* LIGHT DIYA */
 
 function lightDiya() {
-
-    diyaCount++;
-
     document.getElementById("diyaDisplay").classList.add("show");
 
-    document.getElementById("diyaCount").textContent = diyaCount;
+    if (localStorage.getItem("ekSmritiDiyaOffered")) {
+        document.getElementById("offeringMessage").textContent =
+            "🪔 आपने पहले ही दादी माँ की स्मृति में दीप अर्पित किया है।";
+        return;
+    }
+
+    localStorage.setItem("ekSmritiDiyaOffered", "yes");
+
+    sendCounterAction("diya", getDiyaDeviceId());
 
     document.getElementById("offeringMessage").textContent =
         "🪔 आपकी श्रद्धा का दीप दादी माँ की स्मृति में।";
 }
 
+/* OFFER FLOWERS */
+
 function offerFlower() {
-
-    flowerCount++;
-
-    document.getElementById("flowerCount").textContent = flowerCount;
+    sendCounterAction("flower");
 
     const layer = document.getElementById("petalLayer");
 
     for (let i = 0; i < 5; i++) {
-
         const petal = document.createElement("span");
 
         petal.className = "petal";
@@ -632,7 +733,7 @@ function offerFlower() {
 
         layer.appendChild(petal);
 
-        setTimeout(() => {
+        setTimeout(function() {
             petal.remove();
         }, 3500);
     }
@@ -646,14 +747,22 @@ function offerFlower() {
         "🌸 दादी माँ की स्मृति में सादर पुष्पांजलि।";
 }
 
-function messageNotConnected(event) {
+/* MESSAGE FORM - NOT CONNECTED YET */
 
+function messageNotConnected(event) {
     event.preventDefault();
 
     alert(
         "संदेश भेजने की सुविधा जल्द शुरू होगी। Approval system जुड़ने के बाद आप अपना संदेश भेज सकेंगे।"
     );
 }
+
+/* COUNT EACH HOMEPAGE OPENING */
+
+window.addEventListener("load", function() {
+    sendCounterAction("visit");
+    readCounters();
+});
 </script>
 
 </body>
