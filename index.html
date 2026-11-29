@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -527,11 +528,11 @@ footer {
             <p>उनकी जिंदगी के अनमोल पलों की एक झलक।</p>
         </a>
 
-        <!-- MESSAGES SECTION -->
-        <a href="#messages" class="card">
-            <div class="icon">❤️</div>
-            <h3>दिल से कुछ शब्द</h3>
-            <p>परिवार के प्रेम भरे संदेश, कविताएँ और यादें।</p>
+        <!-- DIL KI BAAT PAGE -->
+        <a href="dil-ki-baat.html" class="card">
+            <div class="icon">💌</div>
+            <h3>दिल की बात</h3>
+            <p>दादी माँ की याद में लिखे प्रेम भरे संदेश और भावनाएँ पढ़ें।</p>
         </a>
 
     </div>
@@ -574,7 +575,8 @@ footer {
 
     <p class="review-note">
         आपका संदेश पहले समीक्षा के लिए भेजा जाएगा।
-        आपकी अनुमति और स्वीकृति के बाद ही वह वेबसाइट पर दिखाई देगा।
+        स्वीकृति के बाद आपका नाम और संदेश
+        'दिल की बात' पृष्ठ पर दिखाई देगा।
     </p>
 
 </section>
@@ -619,7 +621,6 @@ function offerFlower() {
 
     const layer = document.getElementById("petalLayer");
 
-    // Five delicate petals fall over the photograph
     for (let i = 0; i < 5; i++) {
 
         const petal = document.createElement("span");
@@ -637,7 +638,6 @@ function offerFlower() {
         }, 3500);
     }
 
-    // Bouquet gradually grows below the photo
     bouquetCount = Math.min(bouquetCount + 1, 8);
 
     document.getElementById("bouquet").textContent =
@@ -652,7 +652,7 @@ function messageNotConnected(event) {
     event.preventDefault();
 
     alert(
-        "संदेश भेजने की सुविधा जल्द शुरू होगी। Firebase जुड़ने के बाद आप अपना संदेश भेज सकेंगे।"
+        "संदेश भेजने की सुविधा जल्द शुरू होगी। Approval system जुड़ने के बाद आप अपना संदेश भेज सकेंगे।"
     );
 }
 </script>
