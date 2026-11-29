@@ -29,16 +29,26 @@ body {
     background: linear-gradient(145deg, #f7eadb, #fffaf2, #ead9c4);
 }
 
+/* PHOTO AND OFFERING EFFECTS */
+
+.photo-stage {
+    position: relative;
+    width: 280px;
+    margin-bottom: 22px;
+}
+
 .photo {
     width: 205px;
     height: 205px;
+    margin: auto;
     border: 5px solid #fff;
     outline: 2px solid #b99a6b;
     border-radius: 50%;
     overflow: hidden;
     background: #eee2d3;
     box-shadow: 0 8px 25px #8c745033;
-    margin-bottom: 22px;
+    position: relative;
+    z-index: 1;
 }
 
 .photo img {
@@ -47,6 +57,86 @@ body {
     object-fit: cover;
     display: block;
 }
+
+/* GLOWING DIYA */
+
+.diya-display {
+    position: absolute;
+    right: -2px;
+    bottom: 38px;
+    font-size: 38px;
+    opacity: 0;
+    transform: scale(0.4);
+    transition: 0.5s ease;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.diya-display.show {
+    opacity: 1;
+    transform: scale(1);
+    animation: diyaGlow 1.8s infinite alternate;
+}
+
+@keyframes diyaGlow {
+    from {
+        filter: drop-shadow(0 0 3px #e8a23b);
+    }
+    to {
+        filter: drop-shadow(0 0 15px #ffb52e);
+    }
+}
+
+/* FALLING PETALS */
+
+.petal-layer {
+    position: absolute;
+    width: 205px;
+    height: 205px;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.petal {
+    position: absolute;
+    top: -25px;
+    font-size: 17px;
+    animation: petalFall 2.8s ease-in forwards;
+}
+
+@keyframes petalFall {
+    0% {
+        transform: translateY(-15px) rotate(0deg);
+        opacity: 0;
+    }
+    20% {
+        opacity: 1;
+    }
+    75% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(195px) rotate(220deg);
+        opacity: 0;
+    }
+}
+
+/* BOUQUET */
+
+.bouquet {
+    min-height: 32px;
+    margin-top: 8px;
+    font-size: 22px;
+    letter-spacing: 2px;
+    line-height: 1.5;
+}
+
+/* NAME AND DATE */
 
 h1 {
     font-size: clamp(27px, 7vw, 39px);
@@ -312,8 +402,18 @@ footer {
 
 <section class="hero">
 
-    <div class="photo">
-        <img src="dadi-maa.jpg.png" alt="श्रीमती शैला देवी">
+    <div class="photo-stage">
+
+        <div class="photo">
+            <img src="dadi-maa.jpg.png" alt="श्रीमती शैला देवी">
+        </div>
+
+        <div class="diya-display" id="diyaDisplay">🪔</div>
+
+        <div class="petal-layer" id="petalLayer"></div>
+
+        <div class="bouquet" id="bouquet"></div>
+
     </div>
 
     <h1>श्रीमती शैला देवी</h1>
@@ -418,7 +518,7 @@ footer {
             <p>देखिए उनके जीवन से जुड़ी तस्वीरें और वीडियो।</p>
         </a>
 
-        <a href="#photos" class="card">
+        <a href="photos.html" class="card">
             <div class="icon">🖼️</div>
             <h3>तस्वीरों का सफ़र</h3>
             <p>उनकी जिंदगी के अनमोल पलों की एक झलक।</p>
@@ -491,17 +591,60 @@ footer {
 </footer>
 
 <script>
+let diyaCount = 0;
+let flowerCount = 0;
+let bouquetCount = 0;
+
 function lightDiya() {
+
+    diyaCount++;
+
+    document.getElementById("diyaDisplay").classList.add("show");
+
+    document.getElementById("diyaCount").textContent = diyaCount;
+
     document.getElementById("offeringMessage").textContent =
         "🪔 आपकी श्रद्धा का दीप दादी माँ की स्मृति में।";
 }
 
 function offerFlower() {
+
+    flowerCount++;
+
+    document.getElementById("flowerCount").textContent = flowerCount;
+
+    const layer = document.getElementById("petalLayer");
+
+    // Five delicate petals fall over the photograph
+    for (let i = 0; i < 5; i++) {
+
+        const petal = document.createElement("span");
+
+        petal.className = "petal";
+        petal.textContent = ["🌸", "🌷", "🌺"][i % 3];
+
+        petal.style.left = (10 + Math.random() * 75) + "%";
+        petal.style.animationDelay = (i * 0.18) + "s";
+
+        layer.appendChild(petal);
+
+        setTimeout(() => {
+            petal.remove();
+        }, 3500);
+    }
+
+    // Bouquet gradually grows below the photo
+    bouquetCount = Math.min(bouquetCount + 1, 8);
+
+    document.getElementById("bouquet").textContent =
+        "💐" + "🌸".repeat(bouquetCount);
+
     document.getElementById("offeringMessage").textContent =
         "🌸 दादी माँ की स्मृति में सादर पुष्पांजलि।";
 }
 
 function messageNotConnected(event) {
+
     event.preventDefault();
 
     alert(
