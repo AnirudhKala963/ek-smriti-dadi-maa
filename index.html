@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -29,7 +30,7 @@ body {
     background: linear-gradient(145deg, #f7eadb, #fffaf2, #ead9c4);
 }
 
-/* PHOTO AND OFFERING EFFECTS */
+/* PHOTO */
 
 .photo-stage {
     position: relative;
@@ -371,7 +372,11 @@ h1 {
     font-family: inherit;
     font-size: 15px;
     cursor: pointer;
-    opacity: 0.7;
+}
+
+.submit-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
 }
 
 .review-note {
@@ -545,7 +550,7 @@ footer {
         हमारे साथ साझा करें।
     </p>
 
-    <form class="message-form" onsubmit="messageNotConnected(event)">
+    <form class="message-form" id="messageForm">
 
         <input
             type="text"
@@ -562,13 +567,13 @@ footer {
             required
         ></textarea>
 
-        <button type="submit" class="submit-btn">
+        <button type="submit" class="submit-btn" id="submitMessageBtn">
             संदेश भेजें
         </button>
 
     </form>
 
-    <p class="review-note">
+    <p class="review-note" id="messageStatus" aria-live="polite">
         आपका संदेश पहले समीक्षा के लिए भेजा जाएगा।
         स्वीकृति के बाद आपका नाम और संदेश
         'दिल की बात' पृष्ठ पर दिखाई देगा।
@@ -592,14 +597,15 @@ footer {
 </footer>
 
 <script>
-/* GOOGLE SHEETS COUNTER CONNECTION */
+
+/* GOOGLE SHEETS WEB APP URL */
 
 const COUNTER_URL = "https://script.google.com/macros/s/AKfycbzid6o5buFCMoFMy3aai_L459aoRzRYBv7uURSKvJyR3TDc06SzJ6XcGZYwHDl8meHY/exec";
 
 let bouquetCount = 0;
 let requestNumber = 0;
 
-/* UPDATE THE THREE COUNTERS */
+/* UPDATE COUNTERS */
 
 function updateCounters(data) {
     if (!data) return;
@@ -614,7 +620,7 @@ function updateCounters(data) {
         data.flowers ?? 0;
 }
 
-/* READ SHARED TOTALS USING READ-ONLY JSONP */
+/* READ COUNTERS */
 
 function readCounters() {
     const callback = "ekSmritiRead" + (++requestNumber);
@@ -625,6 +631,7 @@ function readCounters() {
     };
 
     const script = document.createElement("script");
+
     script.src = COUNTER_URL + "?callback=" + callback;
 
     script.onerror = function() {
@@ -635,7 +642,7 @@ function readCounters() {
     document.body.appendChild(script);
 }
 
-/* SEND COUNTER CHANGES THROUGH POST */
+/* SEND COUNTER ACTION */
 
 function sendCounterAction(action, device) {
     const frameName = "ekSmritiFrame" + (++requestNumber);
@@ -643,6 +650,7 @@ function sendCounterAction(action, device) {
     const frame = document.createElement("iframe");
     frame.name = frameName;
     frame.style.display = "none";
+
     document.body.appendChild(frame);
 
     const form = document.createElement("form");
@@ -669,7 +677,6 @@ function sendCounterAction(action, device) {
     form.submit();
     form.remove();
 
-    // Read updated totals after the server processes the request.
     setTimeout(readCounters, 1500);
     setTimeout(readCounters, 3500);
 
@@ -678,7 +685,7 @@ function sendCounterAction(action, device) {
     }, 10000);
 }
 
-/* CREATE A BROWSER ID FOR THE DIYA LIMIT */
+/* BROWSER ID FOR DIYA */
 
 function getDiyaDeviceId() {
     let id = localStorage.getItem("ekSmritiDiyaDevice");
@@ -747,22 +754,117 @@ function offerFlower() {
         "🌸 दादी माँ की स्मृति में सादर पुष्पांजलि।";
 }
 
-/* MESSAGE FORM - NOT CONNECTED YET */
+/* SUBMIT VISITOR MESSAGE */
 
-function messageNotConnected(event) {
+function submitVisitorMessage(event) {
     event.preventDefault();
 
-    alert(
-        "संदेश भेजने की सुविधा जल्द शुरू होगी। Approval system जुड़ने के बाद आप अपना संदेश भेज सकेंगे।"
-    );
+    const name = document.getElementById("visitorName").value.trim();
+    const message = document.getElementById("visitorMessage").value.trim();
+    const button = document.getElementById("submitMessageBtn");
+    const status = document.getElementById("messageStatus");
+
+    if (!name || !message) {
+        status.textContent = "कृपया अपना नाम और संदेश लिखें।";
+        return;
+    }
+
+    if (name.length > 60 || message.length > 1000) {
+        status.textContent = "कृपया संदेश की निर्धारित सीमा में लिखें।";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "भेजा जा रहा है...";
+    status.textContent = "कृपया प्रतीक्षा करें...";
+
+    const frameName = "ekSmritiMessageFrame" + Date.now();
+
+    const frame = document.createElement("iframe");
+    frame.name = frameName;
+    frame.style.display = "none";
+
+    document.body.appendChild(frame);
+
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = COUNTER_URL;
+    form.target = frameName;
+    form.style.display = "none";
+
+    function addField(name, value) {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = value;
+        form.appendChild(input);
+    }
+
+    addField("action", "message");
+    addField("name", name);
+    addField("message", message);
+
+    document.body.appendChild(form);
+
+    let finished = false;
+
+    function finishSubmission() {
+        if (finished) return;
+        finished = true;
+
+        button.disabled = false;
+        button.textContent = "संदेश भेजें";
+
+        document.getElementById("visitorName").value = "";
+        document.getElementById("visitorMessage").value = "";
+
+        status.textContent =
+            "💌 आपका संदेश भेजने का अनुरोध पूरा हुआ। कृपया पुष्टि के लिए कुछ क्षण बाद संदेश सूची में जाँचें।";
+
+        form.remove();
+
+        setTimeout(function() {
+            frame.remove();
+        }, 1000);
+    }
+
+    frame.addEventListener("load", function() {
+        // Ignore the initial blank iframe document.
+        if (frame.dataset.submitted === "yes") {
+            finishSubmission();
+        }
+    });
+
+    frame.dataset.submitted = "yes";
+
+    form.submit();
+    form.remove();
+
+    // Do not claim a successful save without server confirmation.
+    setTimeout(function() {
+        if (!finished) {
+            button.disabled = false;
+            button.textContent = "फिर से प्रयास करें";
+            status.textContent =
+                "संदेश भेजने की पुष्टि नहीं हो सकी। कृपया Google Sheet में जाँचें और आवश्यकता हो तो फिर प्रयास करें।";
+        }
+    }, 8000);
 }
 
-/* COUNT EACH HOMEPAGE OPENING */
+/* CONNECT FORM */
+
+document.getElementById("messageForm").addEventListener(
+    "submit",
+    submitVisitorMessage
+);
+
+/* COUNT HOMEPAGE VISITS */
 
 window.addEventListener("load", function() {
     sendCounterAction("visit");
     readCounters();
 });
+
 </script>
 
 </body>
