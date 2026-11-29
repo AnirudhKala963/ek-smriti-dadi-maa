@@ -355,8 +355,6 @@ h1 {
     margin-top: 16px;
 }
 
-/* THANK YOU POPUP */
-
 .popup-overlay {
     display: none;
     position: fixed;
@@ -453,7 +451,6 @@ footer {
     </div>
 
     <h1>श्रीमती शैला देवी</h1>
-
     <p class="date">01 जनवरी 1934 — 23 दिसम्बर 2025</p>
 
     <div class="offerings">
@@ -578,8 +575,6 @@ footer {
     </p>
 </section>
 
-<!-- THANK YOU POPUP -->
-
 <div class="popup-overlay" id="thankYouPopup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
     <div class="popup-box">
         <div class="popup-icon">💌</div>
@@ -631,20 +626,27 @@ function updateCounters(data) {
 function readCounters() {
     const callback = "ekSmritiRead" + (++requestNumber);
     const script = document.createElement("script");
+    let finished = false;
 
-    window[callback] = function(data) {
-        updateCounters(data);
+    function cleanup() {
         delete window[callback];
         script.remove();
+    }
+
+    window[callback] = function(data) {
+        if (finished) return;
+        finished = true;
+        updateCounters(data);
+        cleanup();
+    };
+
+    script.onerror = function() {
+        if (finished) return;
+        finished = true;
+        cleanup();
     };
 
     script.src = COUNTER_URL + "?callback=" + callback;
-
-    script.onerror = function() {
-        delete window[callback];
-        script.remove();
-    };
-
     document.body.appendChild(script);
 }
 
@@ -751,6 +753,45 @@ function closeThankYouPopup() {
     document.getElementById("thankYouPopup").classList.remove("show");
 }
 
+/* VERIFY THAT THE MESSAGE APPEARS IN THE SHEET */
+
+function checkMessageSaved(expectedName, expectedMessage, callback) {
+    const callbackName = "ekSmritiVerify" +
+        Date.now() + Math.floor(Math.random() * 10000);
+
+    const script = document.createElement("script");
+    let completed = false;
+
+    function finish(saved) {
+        if (completed) return;
+        completed = true;
+        delete window[callbackName];
+        script.remove();
+        callback(saved);
+    }
+
+    window[callbackName] = function(messages) {
+        const list = Array.isArray(messages) ? messages : [];
+
+        const found = list.some(function(item) {
+            return item.name === expectedName &&
+                   item.message === expectedMessage;
+        });
+
+        finish(found);
+    };
+
+    script.onerror = function() {
+        finish(false);
+    };
+
+    script.src = COUNTER_URL +
+        "?action=messages&callback=" + callbackName +
+        "&check=" + Date.now();
+
+    document.body.appendChild(script);
+}
+
 /* MESSAGE SUBMISSION */
 
 function submitVisitorMessage(event) {
@@ -801,11 +842,14 @@ function submitVisitorMessage(event) {
     addField("message", message);
 
     document.body.appendChild(form);
+    form.submit();
+    form.remove();
 
+    let attempts = 0;
+    const maxAttempts = 12;
     let finished = false;
 
     function cleanup() {
-        form.remove();
         frame.remove();
     }
 
@@ -817,43 +861,49 @@ function submitVisitorMessage(event) {
         button.textContent = "फिर से प्रयास करें";
 
         status.textContent =
-            "संदेश भेजने की पुष्टि नहीं हो सकी। कृपया कुछ देर बाद फिर प्रयास करें।";
+            "संदेश की पुष्टि नहीं हो सकी। कृपया 'दिल की बात' पृष्ठ जाँचें या बाद में फिर प्रयास करें।";
 
         cleanup();
     }
 
-    function finishSubmission() {
+    function verifySubmission() {
         if (finished) return;
-        finished = true;
 
-        button.disabled = false;
-        button.textContent = "संदेश भेजें";
+        attempts++;
 
-        document.getElementById("visitorName").value = "";
-        document.getElementById("visitorMessage").value = "";
+        checkMessageSaved(name, message, function(saved) {
+            if (finished) return;
 
-        status.textContent =
-            "💌 धन्यवाद! आपका संदेश भेज दिया गया है।";
+            if (saved) {
+                finished = true;
 
-        showThankYouPopup();
+                button.disabled = false;
+                button.textContent = "संदेश भेजें";
 
-        cleanup();
+                document.getElementById("visitorName").value = "";
+                document.getElementById("visitorMessage").value = "";
+
+                status.textContent =
+                    "💌 आपका संदेश सफलतापूर्वक साझा हो गया है।";
+
+                showThankYouPopup();
+                cleanup();
+                return;
+            }
+
+            if (attempts >= maxAttempts) {
+                failSubmission();
+            } else {
+                setTimeout(verifySubmission, 1500);
+            }
+        });
     }
 
-    // This iframe load is not a reliable proof that Apps Script saved the row.
-    // Avoid showing a false success message.
-    frame.addEventListener("load", function() {
-        if (frame.dataset.ready === "yes") {
-            // A response has arrived, but ContentService does not expose
-            // a dependable cross-origin success signal to this page.
-        }
-    });
+    // Allow time for Apps Script to save the message.
+    setTimeout(verifySubmission, 1500);
 
-    frame.dataset.ready = "yes";
-    form.submit();
-
-    // Do not claim success without a verifiable server response.
-    setTimeout(failSubmission, 10000);
+    // Stop waiting after a reasonable period.
+    setTimeout(failSubmission, 22000);
 }
 
 document.getElementById("messageForm").addEventListener(
@@ -876,4 +926,3 @@ window.addEventListener("load", function() {
 
 </body>
 </html>
-
