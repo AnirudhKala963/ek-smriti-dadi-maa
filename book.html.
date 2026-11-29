@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>एक स्मृति | श्रीमती शैला देवी</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#f5efe3;color:#493622;font-family:'Noto Serif Devanagari',serif;text-align:center}
+header{padding:20px 12px 8px}
+header h1{font-size:25px;margin:0 0 5px;color:#75512c}
+header p{margin:0;font-size:13px;color:#8b765d}
+.back{display:inline-block;margin:12px auto;color:#76552f;text-decoration:none;border:1px solid #c8ad7c;padding:8px 18px;border-radius:25px;font-size:14px}
+.book-area{width:100%;padding:12px 8px 0;display:flex;justify-content:center;align-items:center}
+#book{margin:auto}
+.page{background:#fffaf0;color:#51412f;border:1px solid #e7d9bd;padding:28px 22px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.page.cover{background:linear-gradient(145deg,#75512e,#38291e);color:#fff4d9;border:7px double #d5b879}
+.cover .ornament{font-size:32px;color:#e7ce94;margin-bottom:22px}
+.cover h2{font-size:30px;line-height:1.6;margin:10px 0}
+.cover p{font-size:15px;color:#f0dfbb}
+.cover .year{margin-top:35px;font-size:13px;letter-spacing:2px}
+.page h2{color:#916c3e;font-size:22px;margin-bottom:20px}
+.page p{font-size:15px;line-height:2.1;margin:8px 0}
+.page-number{margin-top:auto;padding-top:18px;font-size:12px;color:#a38a68}
+.page.end{background:#f1e5cd}
+.controls{margin:22px 10px 12px;display:flex;justify-content:center;align-items:center;gap:14px}
+.controls button{background:#76512e;color:white;border:none;border-radius:25px;padding:10px 22px;font-family:inherit;font-size:14px;cursor:pointer}
+.controls button:disabled{opacity:.4;cursor:default}
+#page-count{color:#80694c;font-size:13px;min-width:75px}
+.hint{font-size:12px;color:#9a856a;padding:0 12px 25px}
+footer{padding:18px;color:#8b765d;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>एक स्मृति</h1>
+<p>श्रीमती शैला देवी की यादों को समर्पित</p>
+<a class="back" href="index.html">← मुख्य पृष्ठ पर लौटें</a>
+</header>
+<main>
+<div class="book-area">
+<div id="book">
+<div class="page cover">
+<div class="ornament">❁ ✧ ❁</div>
+<h2>एक स्मृति</h2>
+<p>श्रीमती शैला देवी</p>
+<p>उनका जीवन, उनका प्रेम,<br>उनका संघर्ष और उनकी विरासत</p>
+<div class="year">स्मृतियों में सदैव</div>
+</div>
+<div class="page">
+<h2>समर्पण</h2>
+<p>यह पुस्तक समर्पित है उस स्नेह, धैर्य और ममता को, जिसने एक परिवार को प्रेम के सूत्र में बाँधकर रखा।</p>
+<p>आपकी स्मृतियाँ सदैव हमारे साथ रहेंगी।</p>
+<div class="page-number">01</div>
+</div>
+<div class="page">
+<h2>एक जीवन, अनेक सीख</h2>
+<p>हर जीवन अपने भीतर अनगिनत कहानियाँ समेटे होता है। कुछ कहानियाँ शब्दों में कही जाती हैं और कुछ अपने संस्कारों से पीढ़ियों तक जीवित रहती हैं।</p>
+<div class="page-number">02</div>
+</div>
+<div class="page">
+<h2>परिवार की धुरी</h2>
+<p>घर केवल दीवारों से नहीं बनता। उसे प्रेम, त्याग, धैर्य और अपनों की देखभाल से एक परिवार का रूप मिलता है।</p>
+<div class="page-number">03</div>
+</div>
+<div class="page">
+<h2>यादें अमर रहती हैं</h2>
+<p>समय आगे बढ़ता रहता है, लेकिन अपनों से मिली सीख, संस्कार और प्रेम हमारी स्मृतियों में हमेशा जीवित रहते हैं।</p>
+<div class="page-number">04</div>
+</div>
+<div class="page end">
+<div class="ornament">❁</div>
+<h2>स्मृतियों में सदैव</h2>
+<p>श्रीमती शैला देवी</p>
+<p>आपकी यादें हमारे लिए अनमोल धरोहर हैं।</p>
+<div class="page-number">05</div>
+</div>
+<div class="page cover">
+<div class="ornament">✧ ❁ ✧</div>
+<h2>एक स्मृति</h2>
+<p>कुछ रिश्ते समय से परे होते हैं।</p>
+</div>
+</div>
+</div>
+<div class="controls">
+<button id="prev" onclick="previousPage()">← पीछे</button>
+<span id="page-count">1 / 7</span>
+<button id="next" onclick="nextPage()">आगे →</button>
+</div>
+<p class="hint">पन्ना पलटने के लिए कोने को खींचें या मोबाइल पर स्वाइप करें।</p>
+</main>
+<footer>© एक स्मृति | श्रीमती शैला देवी</footer>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
+<script>
+const bookElement=document.getElementById("book");
+const pageFlip=new St.PageFlip(bookElement,{
+width:340,height:480,size:"stretch",
+minWidth:280,maxWidth:500,
+minHeight:390,maxHeight:650,
+showCover:true,drawShadow:true,
+maxShadowOpacity:0.45,flippingTime:1000,
+usePortrait:true,mobileScrollSupport:false,autoSize:true
+});
+pageFlip.loadFromHTML(document.querySelectorAll("#book .page"));
+function updateControls(){
+const current=pageFlip.getCurrentPageIndex();
+const total=pageFlip.getPageCount();
+document.getElementById("page-count").textContent=(current+1)+" / "+total;
+document.getElementById("prev").disabled=current===0;
+document.getElementById("next").disabled=current===total-1;
+}
+pageFlip.on("flip",updateControls);
+function nextPage(){pageFlip.flipNext()}
+function previousPage(){pageFlip.flipPrev()}
+updateControls();
+</script>
+</body>
+</html>
