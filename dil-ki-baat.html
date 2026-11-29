@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dil Ki Baat | Ek Smriti</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Georgia, serif;
+  background: #fbf7ef;
+  color: #554332;
+}
+
+header {
+  text-align: center;
+  padding: 35px 18px 25px;
+  background: linear-gradient(135deg, #f5ead6, #fffaf1);
+  border-bottom: 1px solid #e6d3b5;
+}
+
+.back {
+  display: inline-block;
+  color: #8c673d;
+  text-decoration: none;
+  margin-bottom: 22px;
+  font-size: 15px;
+}
+
+h1 {
+  color: #987344;
+  font-size: 34px;
+  margin: 8px 0;
+  font-weight: normal;
+}
+
+.subtitle {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #806b55;
+  max-width: 550px;
+  margin: 10px auto 0;
+}
+
+.container {
+  max-width: 850px;
+  margin: 35px auto;
+  padding: 0 18px 50px;
+}
+
+.intro {
+  text-align: center;
+  line-height: 1.8;
+  margin-bottom: 30px;
+}
+
+.message-card {
+  background: #fffdf8;
+  border: 1px solid #eadcc5;
+  border-radius: 12px;
+  padding: 23px;
+  margin: 18px 0;
+  box-shadow: 0 4px 14px rgba(100, 70, 35, 0.06);
+}
+
+.message {
+  font-size: 17px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sender {
+  text-align: right;
+  color: #a17a48;
+  font-weight: bold;
+  margin-top: 17px;
+}
+
+.empty {
+  text-align: center;
+  padding: 35px 20px;
+  color: #927d65;
+  line-height: 1.8;
+  background: #fffdf8;
+  border: 1px dashed #d9c4a4;
+  border-radius: 12px;
+}
+
+footer {
+  text-align: center;
+  padding: 22px;
+  color: #9a846a;
+  font-size: 13px;
+  border-top: 1px solid #eadcc5;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a class="back" href="index.html">← Back to Home</a>
+
+  <h1>Dil Ki Baat</h1>
+
+  <div class="subtitle">
+    कुछ यादें शब्दों में बयां होती हैं,<br>
+    और कुछ दिल में हमेशा के लिए बस जाती हैं।
+  </div>
+</header>
+
+<main class="container">
+
+  <div class="intro">
+    <h2>Unki Yaadon Ka Sansaar</h2>
+    <p>
+      यहाँ उन सभी के प्यार, भावनाएँ और यादें संजोई जाएँगी,
+      जिन्होंने अपनी बातों से दादी माँ को याद किया है।
+    </p>
+  </div>
+
+  <section id="messages">
+    <div class="empty">
+      <h3>आपके शब्दों का इंतज़ार है ❤️</h3>
+      <p>
+        अभी कोई स्वीकृत संदेश उपलब्ध नहीं है।<br>
+        स्वीकृति के बाद संदेश यहाँ नाम सहित दिखाई देंगे।
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  A heartfelt tribute to our beloved Dadi Maa<br>
+  Ek Smriti ❤️
+</footer>
+
+<script>
+/*
+  Approved messages will be loaded here
+  after connecting the private approval system.
+*/
+const approvedMessages = [];
+
+const messageArea = document.getElementById("messages");
+
+function showMessages(messages) {
+  messageArea.innerHTML = "";
+
+  if (!messages || messages.length === 0) {
+    messageArea.innerHTML = `
+      <div class="empty">
+        <h3>आपके शब्दों का इंतज़ार है ❤️</h3>
+        <p>स्वीकृत संदेश यहाँ दिखाई देंगे।</p>
+      </div>`;
+    return;
+  }
+
+  messages.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "message-card";
+
+    const message = document.createElement("div");
+    message.className = "message";
+    message.textContent = item.message;
+
+    const sender = document.createElement("div");
+    sender.className = "sender";
+    sender.textContent = "— " + item.name;
+
+    card.appendChild(message);
+    card.appendChild(sender);
+    messageArea.appendChild(card);
+  });
+}
+
+showMessages(approvedMessages);
+</script>
+
+</body>
+</html>
