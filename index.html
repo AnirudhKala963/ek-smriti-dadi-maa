@@ -22,77 +22,118 @@ body {
 }
 
 .hero {
-    min-height: 90vh;
-    padding: 55px 20px;
+    padding: 55px 20px 45px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     background: linear-gradient(145deg, #f7eadb, #fffaf2, #ead9c4);
 }
 
-.flower {
-    font-size: 30px;
-    margin-bottom: 18px;
-}
-
+/* DADI MAA'S ROUND PHOTO */
 .photo {
-    width: 190px;
-    height: 220px;
-    border: 5px solid #fff;
-    outline: 1px solid #b99a6b;
-    border-radius: 100px 100px 15px 15px;
+    width: 205px;
+    height: 205px;
+    border: 4px solid #c5a15a;
+    border-radius: 50%;
     background: #eee2d3;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden; 
-    color: #806b55;
+    overflow: hidden;
     box-shadow: 0 8px 25px #8c745033;
-    margin-bottom: 28px;
-    font-size: 15px;
+    margin-bottom: 22px;
 }
 
 .photo img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 90px 90px 10px 10px;
     display: block;
+    border-radius: 50%;
 }
+
+/* NAME AND DATES */
 h1 {
-    font-size: clamp(30px, 7vw, 43px);
+    font-size: clamp(28px, 7vw, 40px);
     color: #795b39;
+    margin-bottom: 12px;
+}
+
+.date {
+    font-size: 16px;
+    color: #866d4e;
+    margin-bottom: 28px;
+}
+
+/* SHRADDHANJALI */
+.offering {
+    width: 100%;
+    max-width: 500px;
+    padding: 22px 15px;
+    border-top: 1px solid #d9c49f;
+    border-bottom: 1px solid #d9c49f;
+}
+
+.offering h2 {
+    font-size: 21px;
+    color: #795b39;
+    margin-bottom: 18px;
+}
+
+.offer-options {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.offer {
+    background: #fffaf2;
+    border: 1px solid #e3d1b5;
+    border-radius: 15px;
+    padding: 15px 20px;
+    min-width: 125px;
+    color: #765c3c;
+    font: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 12px #765b3010;
+}
+
+.offer span {
+    display: block;
+    font-size: 34px;
+    margin-bottom: 7px;
+}
+
+/* BOOK INTRODUCTION */
+.book-intro {
+    padding: 40px 20px 25px;
+    max-width: 650px;
+}
+
+.book-intro h2 {
+    color: #795b39;
+    font-size: 28px;
     margin-bottom: 12px;
 }
 
 .subtitle {
     font-size: 16px;
     line-height: 2;
-    max-width: 500px;
+}
+
+.message {
+    font-size: 16px;
+    line-height: 2.1;
+    margin-top: 18px;
 }
 
 .divider {
     color: #b18b59;
-    margin: 25px 0;
+    margin: 22px 0;
     letter-spacing: 7px;
 }
 
-.message {
-    max-width: 550px;
-    font-size: 17px;
-    line-height: 2.1;
-    margin: 0 auto;
-}
-
-.date {
-    margin-top: 28px;
-    font-size: 14px;
-    color: #866d4e;
-}
-
+/* MEMORY SECTIONS */
 .sections {
-    padding: 55px 20px;
+    padding: 45px 20px;
 }
 
 .sections h2 {
@@ -127,7 +168,6 @@ h1 {
 
 .card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 10px 25px #765b3020;
 }
 
 .icon {
@@ -147,8 +187,8 @@ h1 {
 
 .quote {
     background: #eee2d3;
-    padding: 45px 20px;
-    font-size: 19px;
+    padding: 40px 20px;
+    font-size: 18px;
     line-height: 2.2;
     color: #765c3c;
 }
@@ -164,39 +204,74 @@ footer {
 
 <body>
 
+<!-- DADI MAA'S PHOTO FIRST -->
 <section class="hero">
 
-    <div class="flower">🌸</div>
-
     <div class="photo">
-    <img src="dadi-maa.jpg.png" alt="श्रीमती शैला देवी">
-</div>
+        <img src="dadi-maa.jpg.png"
+             alt="श्रीमती शैला देवी">
+    </div>
 
-    <h1>एक स्मृति बनने से पहले</h1>
-
-    <p class="subtitle">
-        श्रीमती शैला देवी की स्मृतियों को समर्पित
-        <br>
-        उनका जीवन, उनका प्रेम, शक्ति और विरासत की एक कहानी
-    </p>
-
-    <div class="divider">✦ ❀ ✦</div>
-
-    <p class="message">
-        कुछ लोग हमारे बीच से चले जाते हैं,
-        लेकिन उनके संस्कार, उनका प्रेम और उनकी कहानियाँ
-        हमेशा हमारे साथ रहती हैं।
-        <br>
-        यह छोटा-सा प्रयास उन्हीं यादों को
-        आने वाली पीढ़ियों तक पहुँचाने के लिए है।
-    </p>
+    <h1>श्रीमती शैला देवी</h1>
 
     <p class="date">
         01 जनवरी 1934 — 23 दिसम्बर 2025
     </p>
 
+    <!-- DIGITAL SHRADDHANJALI -->
+    <div class="offering">
+
+        <h2>अपनी श्रद्धा अर्पित करें</h2>
+
+        <div class="offer-options">
+
+            <button class="offer" type="button"
+                onclick="lightDiya()">
+                <span id="diya">🪔</span>
+                दीप जलाएँ
+            </button>
+
+            <button class="offer" type="button"
+                onclick="offerFlower()">
+                <span id="flowers">🌼</span>
+                पुष्प अर्पित करें
+            </button>
+
+        </div>
+
+        <p id="offeringMessage"
+           style="margin-top:15px;font-size:14px;color:#866d4e;">
+        </p>
+
+    </div>
+
+    <!-- ABOUT THE BOOK -->
+    <div class="book-intro">
+
+        <h2>एक स्मृति बनने से पहले</h2>
+
+        <p class="subtitle">
+            श्रीमती शैला देवी की स्मृतियों को समर्पित
+            <br>
+            उनका जीवन, उनका प्रेम, शक्ति और विरासत की एक कहानी
+        </p>
+
+        <div class="divider">✦ ❀ ✦</div>
+
+        <p class="message">
+            कुछ लोग हमारे बीच से चले जाते हैं,
+            लेकिन उनके संस्कार, उनका प्रेम और उनकी कहानियाँ
+            हमेशा हमारे साथ रहती हैं।
+            <br>
+            यह छोटा-सा प्रयास उन्हीं यादों को
+            आने वाली पीढ़ियों तक पहुँचाने के लिए है।
+        </p>
+
+    </div>
+
 </section>
 
+<!-- MEMORIES -->
 <section class="sections" id="memories">
 
     <h2>उनकी यादों का संसार</h2>
@@ -247,6 +322,20 @@ footer {
     <br>
     © 2026 | एक स्मृति बनने से पहले
 </footer>
+
+<script>
+function lightDiya() {
+    document.getElementById("diya").textContent = "🪔✨";
+    document.getElementById("offeringMessage").textContent =
+        "श्रद्धा और प्रेम का एक दीप, उनकी स्मृति में।";
+}
+
+function offerFlower() {
+    document.getElementById("flowers").textContent = "💐";
+    document.getElementById("offeringMessage").textContent =
+        "प्रेम और श्रद्धा के साथ एक पुष्पांजलि।";
+}
+</script>
 
 </body>
 </html>
