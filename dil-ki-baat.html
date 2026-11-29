@@ -83,7 +83,14 @@ h1 {
   margin-top: 17px;
 }
 
-.empty {
+.date {
+  text-align: right;
+  color: #a18e76;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.empty, .error {
   text-align: center;
   padding: 35px 20px;
   color: #927d65;
@@ -91,6 +98,19 @@ h1 {
   background: #fffdf8;
   border: 1px dashed #d9c4a4;
   border-radius: 12px;
+}
+
+.refresh {
+  display: block;
+  margin: 25px auto 0;
+  padding: 11px 22px;
+  border: 1px solid #c6a477;
+  border-radius: 25px;
+  background: #fffaf1;
+  color: #80603b;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  cursor: pointer;
 }
 
 footer {
@@ -121,20 +141,24 @@ footer {
   <div class="intro">
     <h2>Unki Yaadon Ka Sansaar</h2>
     <p>
-      यहाँ उन सभी के प्यार, भावनाएँ और यादें संजोई जाएँगी,
+      यहाँ उन सभी के प्यार, भावनाएँ और यादें संजोई गई हैं,
       जिन्होंने अपनी बातों से दादी माँ को याद किया है।
+    </p>
+    <p>
+      आप भी अपना संदेश साझा कर सकते हैं।
     </p>
   </div>
 
-  <section id="messages">
+  <section id="messages" aria-live="polite">
     <div class="empty">
-      <h3>आपके शब्दों का इंतज़ार है ❤️</h3>
-      <p>
-        अभी कोई स्वीकृत संदेश उपलब्ध नहीं है।<br>
-        स्वीकृति के बाद संदेश यहाँ नाम सहित दिखाई देंगे।
-      </p>
+      <h3>यादें लोड हो रही हैं ❤️</h3>
+      <p>कृपया कुछ क्षण प्रतीक्षा करें...</p>
     </div>
   </section>
+
+  <button class="refresh" type="button" onclick="loadMessages()">
+    संदेश फिर से देखें
+  </button>
 
 </main>
 
@@ -144,23 +168,27 @@ footer {
 </footer>
 
 <script>
-/*
-  Approved messages will be loaded here
-  after connecting the private approval system.
-*/
-const approvedMessages = [];
+const COUNTER_URL =
+"https://script.google.com/macros/s/AKfycbzid6o5buFCMoFMy3aai_L459aoRzRYBv7uURSKvJyR3TDc06SzJ6XcGZYwHDl8meHY/exec";
 
 const messageArea = document.getElementById("messages");
 
 function showMessages(messages) {
-  messageArea.innerHTML = "";
+  messageArea.replaceChildren();
 
-  if (!messages || messages.length === 0) {
-    messageArea.innerHTML = `
-      <div class="empty">
-        <h3>आपके शब्दों का इंतज़ार है ❤️</h3>
-        <p>स्वीकृत संदेश यहाँ दिखाई देंगे।</p>
-      </div>`;
+  if (!Array.isArray(messages) || messages.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "आपके शब्दों का इंतज़ार है ❤️";
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent =
+      "अभी कोई संदेश नहीं आया है। आप दादी माँ के लिए पहला संदेश लिख सकते हैं।";
+
+    empty.append(heading, paragraph);
+    messageArea.appendChild(empty);
     return;
   }
 
@@ -170,17 +198,80 @@ function showMessages(messages) {
 
     const message = document.createElement("div");
     message.className = "message";
-    message.textContent = item.message;
+    message.textContent = item.message || "";
 
     const sender = document.createElement("div");
     sender.className = "sender";
-    sender.textContent = "— " + item.name;
+    sender.textContent = "— " + (item.name || "एक शुभचिंतक");
 
-    card.appendChild(message);
-    card.appendChild(sender);
+    card.append(message, sender);
+
+    if (item.date) {
+      const date = document.createElement("div");
+      date.className = "date";
+      date.textContent = item.date;
+      card.appendChild(date);
+    }
+
     messageArea.appendChild(card);
   });
 }
+
+function loadMessages() {
+  messageArea.replaceChildren();
+
+  const loading = document.createElement("div");
+  loading.className = "empty";
+  loading.textContent = "यादें लोड हो रही हैं ❤️";
+  messageArea.appendChild(loading);
+
+  const callbackName =
+    "ekSmritiMessages_" + Date.now() + "_" +
+    Math.floor(Math.random() * 100000);
+
+  const script = document.createElement("script");
+  let finished = false;
+
+  window[callbackName] = function(messages) {
+    finished = true;
+    showMessages(messages);
+    cleanup();
+  };
+
+  function cleanup() {
+    delete window[callbackName];
+    script.remove();
+  }
+
+  script.onerror = function() {
+    if (finished) return;
+
+    messageArea.replaceChildren();
+
+    const error = document.createElement("div");
+    error.className = "error";
+    error.textContent =
+      "संदेश अभी लोड नहीं हो पाए। कृपया थोड़ी देर बाद फिर कोशिश करें।";
+
+    messageArea.appendChild(error);
+    cleanup();
+  };
+
+  script.src =
+    COUNTER_URL +
+    "?action=messages&callback=" +
+    encodeURIComponent(callbackName) +
+    "&_=" + Date.now();
+
+  document.body.appendChild(script);
+}
+
+loadMessages();
+</script>
+
+</body>
+</html>
+
 
 showMessages(approvedMessages);
 </script>
