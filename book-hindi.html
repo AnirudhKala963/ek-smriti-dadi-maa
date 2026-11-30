@@ -167,9 +167,17 @@ let panY = 0;
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 3;
 
+function isZoomed() {
+  return zoom > 1.01;
+}
+
 function updateTransform() {
   book.style.transform =
     `translate(${panX}px, ${panY}px) scale(${zoom})`;
+
+  // Zoomed reading: reserve gestures for zoom and pan.
+  // Normal reading: allow the page-turn library to receive swipes.
+  book.style.touchAction = isZoomed() ? "none" : "pan-y";
 }
 
 function updatePageCount() {
@@ -237,6 +245,26 @@ function startDrag(point) {
   dragStartPanY = panY;
 }
 
+// While zoomed, stop PageFlip's touch and mouse handlers.
+// This lets the existing pointer gestures handle pinch and pan.
+function blockPageFlipGesture(event) {
+  if (!isZoomed()) return;
+
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}
+
+["touchstart", "touchmove", "touchend", "touchcancel"].forEach(type => {
+  book.addEventListener(type, blockPageFlipGesture, {
+    capture: true,
+    passive: false
+  });
+});
+
+["mousedown", "mousemove", "mouseup", "click"].forEach(type => {
+  book.addEventListener(type, blockPageFlipGesture, true);
+});
+
 book.addEventListener("pointerdown", event => {
   activePointers.set(event.pointerId, {
     x: event.clientX,
@@ -250,7 +278,7 @@ book.addEventListener("pointerdown", event => {
     return;
   }
 
-  if (zoom > 1) {
+  if (isZoomed()) {
     event.preventDefault();
     event.stopImmediatePropagation();
 
@@ -305,7 +333,8 @@ book.addEventListener("pointermove", event => {
 
     zoom = newZoom;
 
-    if (zoom === 1) {
+    if (!isZoomed()) {
+      zoom = 1;
       panX = 0;
       panY = 0;
     }
@@ -314,7 +343,7 @@ book.addEventListener("pointermove", event => {
     return;
   }
 
-  if (gestureMode === "drag" && zoom > 1) {
+  if (gestureMode === "drag" && isZoomed()) {
     event.preventDefault();
     event.stopImmediatePropagation();
 
@@ -333,7 +362,7 @@ function finishPointer(event) {
     return;
   }
 
-  if (activePointers.size === 1 && zoom > 1) {
+  if (activePointers.size === 1 && isZoomed()) {
     const remaining = Array.from(activePointers.values())[0];
     startDrag(remaining);
   } else {
