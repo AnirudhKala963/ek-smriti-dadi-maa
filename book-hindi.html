@@ -426,12 +426,11 @@ async function loadBook() {
     updatePageCount();
     updateTransform();
 
-  } catch (error) {
-    console.error("Book loading error:", error);
+} catch (error) {
+  console.error("Book loading error:", error);
 
-    status.textContent =
-      "पुस्तक लोड नहीं हो सकी। कृपया इंटरनेट कनेक्शन जाँचें और पृष्ठ दोबारा खोलें।";
-  }
+  status.textContent =
+    "Loading Error: " + (error.message || error);
 }
 
 loadBook();
