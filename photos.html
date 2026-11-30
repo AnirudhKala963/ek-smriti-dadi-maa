@@ -44,7 +44,7 @@
     }
 
     main {
-      max-width: 1000px;
+      max-width: 1100px;
       margin: auto;
       padding: 30px 16px;
     }
@@ -55,6 +55,14 @@
       max-width: 650px;
       color: #75634e;
     }
+
+    .photo-count {
+      color: #927653;
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+
+    /* PHOTO GRID */
 
     .gallery {
       display: grid;
@@ -68,36 +76,167 @@
       border-radius: 14px;
       padding: 12px;
       box-shadow: 0 5px 16px rgba(90, 65, 35, 0.08);
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 9px 22px rgba(90, 65, 35, 0.14);
     }
 
     .photo-card img {
       width: 100%;
-      height: 240px;
-      object-fit: cover;
+      height: 260px;
+      object-fit: contain;
+      object-position: center;
+      background: #f2eadc;
       border-radius: 9px;
       display: block;
-    }
-
-    .placeholder {
-      height: 240px;
-      border-radius: 9px;
-      background: #f2eadc;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #a18a69;
-      font-size: 17px;
     }
 
     .photo-card p {
       margin: 13px 5px 5px;
       font-size: 16px;
+      color: #71583a;
+    }
+
+    /* FULL SIZE PHOTO VIEWER */
+
+    .viewer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(30, 23, 17, 0.94);
+      align-items: center;
+      justify-content: center;
+      padding: 55px 65px 75px;
+    }
+
+    .viewer.show {
+      display: flex;
+    }
+
+    .viewer-content {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .viewer img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 5px;
+      box-shadow: 0 8px 35px rgba(0, 0, 0, 0.3);
+    }
+
+    .viewer-caption {
+      color: #fff4df;
+      font-size: 15px;
+      margin-top: 13px;
+    }
+
+    .viewer-count {
+      color: #d8c29e;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .viewer-close {
+      position: absolute;
+      top: 15px;
+      right: 22px;
+      border: none;
+      background: transparent;
+      color: white;
+      font-size: 36px;
+      cursor: pointer;
+      padding: 5px 12px;
+    }
+
+    .viewer-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 1px solid rgba(255,255,255,0.5);
+      background: rgba(255,255,255,0.13);
+      color: white;
+      width: 46px;
+      height: 54px;
+      border-radius: 10px;
+      font-size: 25px;
+      cursor: pointer;
+    }
+
+    .viewer-nav:hover {
+      background: rgba(255,255,255,0.27);
+    }
+
+    .viewer-prev {
+      left: 12px;
+    }
+
+    .viewer-next {
+      right: 12px;
     }
 
     footer {
       padding: 22px 12px;
       color: #917b5e;
       font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 25px 12px;
+      }
+
+      .gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .photo-card {
+        padding: 7px;
+      }
+
+      .photo-card img {
+        height: 190px;
+      }
+
+      .photo-card p {
+        font-size: 13px;
+      }
+
+      .viewer {
+        padding: 65px 42px 65px;
+      }
+
+      .viewer-nav {
+        width: 34px;
+        height: 45px;
+        font-size: 20px;
+      }
+
+      .viewer-prev {
+        left: 4px;
+      }
+
+      .viewer-next {
+        right: 4px;
+      }
+
+      .viewer-close {
+        right: 10px;
+        top: 8px;
+      }
     }
   </style>
 </head>
@@ -116,45 +255,192 @@
       दादी माँ के जीवन के अनमोल पलों को समर्पित यह छोटा-सा यादों का संसार।
     </p>
 
-    <section class="gallery">
+    <p class="photo-count" id="photoCount"></p>
 
-      <!-- Dadi Maa's Uploaded Photo -->
-      <div class="photo-card">
-        <img
-          src="/ek-smriti-dadi-maa/photos/WhatsApp%20Image%202026-11-29%20at%203.29.14%20PM.jpeg"
-          alt="दादी माँ की प्यारी तस्वीर"
-          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-        >
-        <div class="placeholder" style="display:none;">
-          तस्वीर लोड नहीं हो पाई
-        </div>
-        <p>दादी माँ की प्यारी मुस्कान</p>
-      </div>
-
-      <!-- Future Photo 2 -->
-      <div class="photo-card">
-        <div class="placeholder">तस्वीर जल्द आएगी</div>
-        <p>परिवार के साथ अनमोल पल</p>
-      </div>
-
-      <!-- Future Photo 3 -->
-      <div class="photo-card">
-        <div class="placeholder">तस्वीर जल्द आएगी</div>
-        <p>जीवन की खूबसूरत यादें</p>
-      </div>
-
-      <!-- Future Photo 4 -->
-      <div class="photo-card">
-        <div class="placeholder">तस्वीर जल्द आएगी</div>
-        <p>हमेशा दिल में</p>
-      </div>
-
-    </section>
+    <section class="gallery" id="gallery"></section>
   </main>
+
+  <!-- FULL SIZE PHOTO VIEWER -->
+
+  <div
+    class="viewer"
+    id="photoViewer"
+    role="dialog"
+    aria-modal="true"
+    aria-label="दादी माँ की तस्वीर"
+    onclick="closeOnBackground(event)"
+  >
+
+    <button
+      class="viewer-close"
+      onclick="closeViewer()"
+      aria-label="Close"
+    >×</button>
+
+    <button
+      class="viewer-nav viewer-prev"
+      onclick="changePhoto(-1)"
+      aria-label="Previous photo"
+    >‹</button>
+
+    <div class="viewer-content">
+      <img id="viewerImage" src="" alt="दादी माँ की तस्वीर">
+
+      <div class="viewer-caption" id="viewerCaption"></div>
+      <div class="viewer-count" id="viewerCount"></div>
+    </div>
+
+    <button
+      class="viewer-nav viewer-next"
+      onclick="changePhoto(1)"
+      aria-label="Next photo"
+    >›</button>
+
+  </div>
 
   <footer>
     स्नेह और श्रद्धा के साथ — एक स्मृति
   </footer>
+
+  <script>
+    /* ALL UPLOADED PHOTOS */
+
+    const photos = [
+      "24d13b83-907b-4633-b0a3-676eb638847d.jfif",
+      "36a52c0f-5c83-4c35-ac25-8a26a14062c6.jfif",
+      "61a9e4b3-11f8-4908-8348-197d85df227b.jfif",
+      "61c33684-7672-4a17-b3c9-d7ca44fe301f.jfif",
+      "664cb89a-255d-45ad-80ef-b2f8da10664c.jfif",
+      "72112bd3-c08f-4ef6-98ca-4a9f4f240fbf.jfif",
+      "7256ea5f-d669-4135-87d1-9f2a4ee09542.jfif",
+      "8b03d024-43a2-4614-b7e7-cb25fd0666ed.jfif",
+      "WhatsApp Image 2026-11-29 at 3.29.14 PM.jpeg",
+      "a69c9135-3852-4ed8-864c-cd89d1c16dde.jfif",
+      "ad4cdf08-3a30-4aad-ba82-ea406f87ed85.jfif",
+      "ca77e3d7-3a13-4c45-85fa-80b35af97d91.jfif",
+      "d1da6155-66dd-49fd-a098-c20d59167cc5.jfif",
+      "d8114c74-4cc3-4b79-b394-155fb0316f8c.jfif",
+      "d8976704-77c3-453f-829d-f3608bbef2db.jfif",
+      "e2d5dbba-0865-4d65-85b1-c51d16dcb195.jfif",
+      "fe987140-d83d-461c-9c47-de9ea1a0a4c9.jfif"
+    ];
+
+    const gallery = document.getElementById("gallery");
+    const viewer = document.getElementById("photoViewer");
+    const viewerImage = document.getElementById("viewerImage");
+    const viewerCaption = document.getElementById("viewerCaption");
+    const viewerCount = document.getElementById("viewerCount");
+
+    let currentPhoto = 0;
+
+    function photoPath(filename) {
+      return "photos/" + encodeURIComponent(filename);
+    }
+
+    /* BUILD GALLERY */
+
+    photos.forEach(function(filename, index) {
+      const card = document.createElement("div");
+      card.className = "photo-card";
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.setAttribute("aria-label", "तस्वीर " + (index + 1));
+
+      const img = document.createElement("img");
+      img.src = photoPath(filename);
+      img.alt = "श्रीमती शैला देवी की यादगार तस्वीर " + (index + 1);
+      img.loading = "lazy";
+
+      img.onerror = function() {
+        img.alt = "यह तस्वीर लोड नहीं हो पाई";
+        img.style.opacity = "0.35";
+      };
+
+      const caption = document.createElement("p");
+      caption.textContent = "दादी माँ की यादगार तस्वीर";
+
+      card.appendChild(img);
+      card.appendChild(caption);
+
+      card.addEventListener("click", function() {
+        openViewer(index);
+      });
+
+      card.addEventListener("keydown", function(event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openViewer(index);
+        }
+      });
+
+      gallery.appendChild(card);
+    });
+
+    document.getElementById("photoCount").textContent =
+      photos.length + " अनमोल तस्वीरें";
+
+    /* OPEN PHOTO */
+
+    function openViewer(index) {
+      currentPhoto = index;
+      showCurrentPhoto();
+
+      viewer.classList.add("show");
+      document.body.style.overflow = "hidden";
+    }
+
+    /* SHOW CURRENT PHOTO */
+
+    function showCurrentPhoto() {
+      const filename = photos[currentPhoto];
+
+      viewerImage.src = photoPath(filename);
+      viewerCaption.textContent = "दादी माँ की यादगार तस्वीर";
+      viewerCount.textContent =
+        (currentPhoto + 1) + " / " + photos.length;
+    }
+
+    /* NEXT / PREVIOUS */
+
+    function changePhoto(direction) {
+      currentPhoto =
+        (currentPhoto + direction + photos.length) % photos.length;
+
+      showCurrentPhoto();
+    }
+
+    /* CLOSE VIEWER */
+
+    function closeViewer() {
+      viewer.classList.remove("show");
+      document.body.style.overflow = "";
+      viewerImage.src = "";
+    }
+
+    function closeOnBackground(event) {
+      if (event.target === viewer) {
+        closeViewer();
+      }
+    }
+
+    /* KEYBOARD NAVIGATION */
+
+    document.addEventListener("keydown", function(event) {
+      if (!viewer.classList.contains("show")) return;
+
+      if (event.key === "ArrowRight") {
+        changePhoto(1);
+      }
+
+      if (event.key === "ArrowLeft") {
+        changePhoto(-1);
+      }
+
+      if (event.key === "Escape") {
+        closeViewer();
+      }
+    });
+  </script>
 
 </body>
 </html>
