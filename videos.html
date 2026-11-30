@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -48,20 +49,18 @@ h1 {
 }
 
 main {
-    max-width: 950px;
+    max-width: 1100px;
     margin: auto;
     padding: 35px 18px;
 }
 
 .intro {
-    max-width: 650px;
+    max-width: 700px;
     margin: 0 auto 35px;
     color: #806f5c;
     font-size: 15px;
     line-height: 2;
 }
-
-/* FEATURED VIDEO */
 
 .section-title {
     color: #795b39;
@@ -73,64 +72,27 @@ main {
     background: #fffaf2;
     border: 1px solid #dfc99f;
     border-radius: 18px;
-    padding: 15px;
-    max-width: 720px;
+    padding: 20px;
+    max-width: 850px;
     margin: 0 auto 45px;
     box-shadow: 0 5px 18px #8c745022;
 }
 
-.video-placeholder {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    background: linear-gradient(145deg, #e9d8bd, #f7eadb);
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    color: #80633d;
-    gap: 12px;
-}
-
-.play-icon {
-    width: 65px;
-    height: 65px;
-    border-radius: 50%;
-    background: #b58a43;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 28px;
-    padding-left: 5px;
-}
-
-.video-placeholder p {
-    font-size: 14px;
-}
-
-.featured h3 {
-    color: #795b39;
-    margin-top: 18px;
-    font-size: 20px;
-}
-
-.description {
+.featured p {
     color: #806f5c;
     font-size: 14px;
     line-height: 1.9;
-    margin-top: 8px;
 }
 
-/* VIDEO GALLERY */
-
-.gallery-section {
-    margin-top: 40px;
+.video-count {
+    color: #9a8467;
+    font-size: 13px;
+    margin-bottom: 20px;
 }
 
 .video-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 20px;
 }
 
@@ -140,37 +102,65 @@ main {
     border-radius: 15px;
     padding: 12px;
     box-shadow: 0 5px 18px #765b3010;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    text-align: center;
 }
 
-.small-placeholder {
+.video-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px #765b3020;
+}
+
+.video-thumb {
     width: 100%;
     aspect-ratio: 16 / 9;
-    background: #eee2d3;
+    background: linear-gradient(145deg, #e9d8bd, #f7eadb);
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    gap: 8px;
-    color: #987b54;
+    gap: 10px;
+    color: #80633d;
 }
 
-.small-placeholder span {
-    font-size: 32px;
+.play-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #b58a43;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    padding-left: 4px;
 }
 
-.small-placeholder p {
+.video-thumb p {
     font-size: 12px;
 }
 
 .video-card h3 {
-    font-size: 17px;
+    font-size: 16px;
     color: #795b39;
     margin-top: 14px;
 }
 
 .video-card .description {
+    color: #806f5c;
     font-size: 13px;
+    line-height: 1.8;
+    margin-top: 6px;
+}
+
+.youtube-card {
+    border-color: #c9a66b;
+}
+
+.youtube-card .play-icon {
+    background: #a34b3e;
 }
 
 .note {
@@ -180,6 +170,105 @@ main {
     line-height: 1.9;
 }
 
+/* VIDEO VIEWER */
+
+.viewer {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(25, 20, 15, .96);
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.viewer.active {
+    display: flex;
+}
+
+.viewer-content {
+    width: 100%;
+    max-width: 1000px;
+    position: relative;
+    color: white;
+}
+
+.viewer-close {
+    position: absolute;
+    top: -48px;
+    right: 0;
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 34px;
+    cursor: pointer;
+    padding: 5px 12px;
+}
+
+.player-area {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.player-area video,
+.player-area iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: #000;
+}
+
+.viewer-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+}
+
+.viewer-info h3 {
+    font-size: 17px;
+    color: #f3dfbd;
+}
+
+.viewer-counter {
+    color: #d7c3a5;
+    font-size: 13px;
+}
+
+.viewer-controls {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.nav-btn {
+    border: 1px solid #c7a875;
+    background: #80633d;
+    color: white;
+    border-radius: 30px;
+    padding: 11px 22px;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.nav-btn:hover {
+    background: #a17c48;
+}
+
+.nav-btn:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
 footer {
     padding: 25px 15px;
     background: #eee2d3;
@@ -187,13 +276,54 @@ footer {
     font-size: 13px;
     line-height: 2;
 }
+
+@media (max-width: 600px) {
+    main {
+        padding: 28px 13px;
+    }
+
+    .video-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .video-card {
+        padding: 8px;
+    }
+
+    .video-card h3 {
+        font-size: 14px;
+    }
+
+    .video-card .description {
+        font-size: 11px;
+    }
+
+    .play-icon {
+        width: 45px;
+        height: 45px;
+        font-size: 20px;
+    }
+
+    .viewer {
+        padding: 10px;
+    }
+
+    .viewer-controls {
+        gap: 10px;
+    }
+
+    .nav-btn {
+        padding: 10px 15px;
+        font-size: 12px;
+    }
+}
 </style>
 </head>
 
 <body>
 
 <header>
-
     <a href="index.html" class="back">
         ← मुख्य पृष्ठ पर वापस जाएँ
     </a>
@@ -203,7 +333,6 @@ footer {
     <p class="subtitle">
         हमारी प्यारी दादी माँ — श्रीमती शैला देवी
     </p>
-
 </header>
 
 <main>
@@ -214,89 +343,60 @@ footer {
         दादी माँ के जीवन और उनसे जुड़ी यादों को समर्पित यह छोटा-सा संसार।
     </p>
 
-    <!-- FEATURED LIFE STORY VIDEO -->
-
     <h2 class="section-title">दादी माँ की जीवन यात्रा</h2>
 
     <section class="featured">
-
-        <div class="video-placeholder">
-            <div class="play-icon">▶</div>
-            <p>जीवन गाथा वीडियो जल्द उपलब्ध होगा</p>
-        </div>
-
-        <h3>एक जीवन, अनगिनत यादें</h3>
-
-        <p class="description">
+        <p>
             दादी माँ के जीवन, संघर्षों, प्रेम और परिवार के प्रति
-            उनके समर्पण की एक भावपूर्ण यात्रा।
+            उनके समर्पण की यादों को सहेजने का एक छोटा-सा प्रयास।
+            हर वीडियो में एक अनमोल पल छिपा है।
         </p>
-
     </section>
 
-    <!-- FAMILY VIDEO GALLERY -->
-
-    <section class="gallery-section">
-
+    <section>
         <h2 class="section-title">परिवार के साथ अनमोल पल</h2>
 
-        <div class="video-grid">
+        <p class="video-count" id="videoCount"></p>
 
-            <div class="video-card">
-
-                <div class="small-placeholder">
-                    <span>▶</span>
-                    <p>वीडियो जल्द आएगा</p>
-                </div>
-
-                <h3>परिवार की खुशियाँ</h3>
-
-                <p class="description">
-                    अपनों के साथ बिताए खूबसूरत पल।
-                </p>
-
-            </div>
-
-            <div class="video-card">
-
-                <div class="small-placeholder">
-                    <span>▶</span>
-                    <p>वीडियो जल्द आएगा</p>
-                </div>
-
-                <h3>यादगार अवसर</h3>
-
-                <p class="description">
-                    जीवन के खास अवसरों की प्यारी यादें।
-                </p>
-
-            </div>
-
-            <div class="video-card">
-
-                <div class="small-placeholder">
-                    <span>▶</span>
-                    <p>वीडियो जल्द आएगा</p>
-                </div>
-
-                <h3>दादी माँ के साथ</h3>
-
-                <p class="description">
-                    उनके साथ बिताए अनमोल क्षण।
-                </p>
-
-            </div>
-
-        </div>
-
+        <div class="video-grid" id="videoGrid"></div>
     </section>
 
     <p class="note">
-        इन सभी स्थानों पर वास्तविक वीडियो बाद में जोड़े जाएँगे।
-        हर याद हमारे लिए अनमोल है।
+        यह यादों का संग्रह आगे भी बढ़ता रहेगा।
+        नई वीडियो यादें समय-समय पर इसमें जोड़ी जाएँगी।
     </p>
 
 </main>
+
+<!-- FULL SCREEN VIDEO VIEWER -->
+
+<div class="viewer" id="viewer" onclick="closeOnBackground(event)">
+
+    <div class="viewer-content">
+
+        <button class="viewer-close"
+                onclick="closeViewer()"
+                aria-label="Close video">×</button>
+
+        <div class="player-area" id="playerArea"></div>
+
+        <div class="viewer-info">
+            <h3 id="viewerTitle"></h3>
+            <span class="viewer-counter" id="viewerCounter"></span>
+        </div>
+
+        <div class="viewer-controls">
+            <button class="nav-btn" id="prevBtn" onclick="changeVideo(-1)">
+                ← पिछला वीडियो
+            </button>
+
+            <button class="nav-btn" id="nextBtn" onclick="changeVideo(1)">
+                अगला वीडियो →
+            </button>
+        </div>
+
+    </div>
+</div>
 
 <footer>
     प्रेम और श्रद्धा के साथ
@@ -305,6 +405,276 @@ footer {
     <br>
     © 2026 | एक स्मृति बनने से पहले
 </footer>
+
+<script>
+
+/*
+  FUTURE VIDEO ADDITIONS:
+  Add another entry to this array whenever you upload a video.
+  For YouTube use type: "youtube".
+  For GitHub MP4 files use type: "mp4".
+*/
+
+const videos = [
+
+    {
+        type: "youtube",
+        title: "दादी माँ की जीवन यात्रा",
+        description: "एक जीवन, अनगिनत यादें",
+        id: "6I1Ql8jCc-Q"
+    },
+
+    {
+        type: "mp4",
+        title: "परिवार की यादें 1",
+        description: "दादी माँ से जुड़ा एक अनमोल पल",
+        file: "WhatsApp Video 2026-11-30 at 10.05.17 PM.mp4"
+    },
+
+    {
+        type: "mp4",
+        title: "परिवार की यादें 2",
+        description: "दादी माँ से जुड़ा एक अनमोल पल",
+        file: "WhatsApp Video 2026-11-30 at 10.05.18 PM.mp4"
+    },
+
+    {
+        type: "mp4",
+        title: "यादगार पल 3",
+        description: "दादी माँ से जुड़ा एक अनमोल पल",
+        file: "WhatsApp Video 2026-11-30 at 9.05.40 PM (1).mp4"
+    },
+
+    {
+        type: "mp4",
+        title: "यादगार पल 4",
+        description: "दादी माँ से जुड़ा एक अनमोल पल",
+        file: "WhatsApp Video 2026-11-30 at 9.05.42 PM (1).mp4"
+    },
+
+    {
+        type: "mp4",
+        title: "यादगार पल 5",
+        description: "दादी माँ से जुड़ा एक अनमोल पल",
+        file: "WhatsApp Video 2026-11-30 at 9.10.40 PM (1).mp4"
+    },
+
+    {
+        type: "mp4",
+        title: "यादगार पल 6",
+        description: "दादी माँ से जुड़ा एक अनमोल पल",
+        file: "WhatsApp Video 2026-11-30 at 9.10.55 PM.mp4"
+    },
+
+    {
+        type: "mp4",
+        title: "यादगार पल 7",
+        description: "दादी माँ से जुड़ा एक अनमोल पल",
+        file: "WhatsApp Video 2026-11-30 at 9.11.04 PM.mp4"
+    },
+
+    {
+        type: "mp4",
+        title: "यादगार पल 8",
+        description: "दादी माँ से जुड़ा एक अनमोल पल",
+        file: "WhatsApp Video 2026-11-30 at 9.11.12 PM (1).mp4"
+    },
+
+    {
+        type: "mp4",
+        title: "यादगार पल 9",
+        description: "दादी माँ से जुड़ा एक अनमोल पल",
+        file: "WhatsApp Video 2026-11-30 at 9.11.23 PM.mp4"
+    },
+
+    {
+        type: "mp4",
+        title: "यादगार पल 10",
+        description: "दादी माँ से जुड़ा एक अनमोल पल",
+        file: "WhatsApp Video 2026-11-30 at 9.11.34 PM.mp4"
+    }
+
+];
+
+let currentIndex = 0;
+
+const grid = document.getElementById("videoGrid");
+const viewer = document.getElementById("viewer");
+const playerArea = document.getElementById("playerArea");
+
+function renderGallery() {
+
+    grid.innerHTML = "";
+
+    videos.forEach((video, index) => {
+
+        const card = document.createElement("div");
+
+        card.className = "video-card" +
+            (video.type === "youtube" ? " youtube-card" : "");
+
+        card.onclick = () => openViewer(index);
+
+        const thumb = document.createElement("div");
+        thumb.className = "video-thumb";
+
+        const play = document.createElement("div");
+        play.className = "play-icon";
+        play.textContent = "▶";
+
+        const hint = document.createElement("p");
+        hint.textContent = video.type === "youtube"
+            ? "YouTube वीडियो"
+            : "वीडियो देखने के लिए क्लिक करें";
+
+        thumb.appendChild(play);
+        thumb.appendChild(hint);
+
+        const title = document.createElement("h3");
+        title.textContent = video.title;
+
+        const description = document.createElement("p");
+        description.className = "description";
+        description.textContent = video.description;
+
+        card.appendChild(thumb);
+        card.appendChild(title);
+        card.appendChild(description);
+
+        grid.appendChild(card);
+
+    });
+
+    document.getElementById("videoCount").textContent =
+        "कुल " + videos.length + " वीडियो यादें";
+
+}
+
+function openViewer(index) {
+
+    currentIndex = index;
+    viewer.classList.add("active");
+    document.body.style.overflow = "hidden";
+
+    showVideo();
+
+}
+
+function showVideo() {
+
+    const video = videos[currentIndex];
+
+    // Clear old player to stop its playback.
+    playerArea.innerHTML = "";
+
+    if (video.type === "youtube") {
+
+        const iframe = document.createElement("iframe");
+
+        iframe.src =
+            "https://www.youtube-nocookie.com/embed/" +
+            encodeURIComponent(video.id) +
+            "?autoplay=1&rel=0";
+
+        iframe.title = video.title;
+        iframe.allow =
+            "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+
+        iframe.allowFullscreen = true;
+
+        playerArea.appendChild(iframe);
+
+    } else {
+
+        const player = document.createElement("video");
+
+        player.src = "videos/" + encodeURIComponent(video.file);
+        player.controls = true;
+        player.autoplay = true;
+        player.playsInline = true;
+        player.preload = "metadata";
+
+        playerArea.appendChild(player);
+
+        const playPromise = player.play();
+
+        if (playPromise !== undefined) {
+            playPromise.catch(() => {
+                // Visitor can press Play if automatic playback is blocked.
+            });
+        }
+
+    }
+
+    document.getElementById("viewerTitle").textContent =
+        video.title;
+
+    document.getElementById("viewerCounter").textContent =
+        (currentIndex + 1) + " / " + videos.length;
+
+    document.getElementById("prevBtn").disabled =
+        currentIndex === 0;
+
+    document.getElementById("nextBtn").disabled =
+        currentIndex === videos.length - 1;
+
+}
+
+function changeVideo(direction) {
+
+    const nextIndex = currentIndex + direction;
+
+    if (nextIndex < 0 || nextIndex >= videos.length) {
+        return;
+    }
+
+    currentIndex = nextIndex;
+    showVideo();
+
+}
+
+function closeViewer() {
+
+    viewer.classList.remove("active");
+
+    // Removing the player also stops its playback.
+    playerArea.innerHTML = "";
+
+    document.body.style.overflow = "";
+
+}
+
+function closeOnBackground(event) {
+
+    if (event.target === viewer) {
+        closeViewer();
+    }
+
+}
+
+document.addEventListener("keydown", function(event) {
+
+    if (!viewer.classList.contains("active")) {
+        return;
+    }
+
+    if (event.key === "Escape") {
+        closeViewer();
+    }
+
+    if (event.key === "ArrowRight") {
+        changeVideo(1);
+    }
+
+    if (event.key === "ArrowLeft") {
+        changeVideo(-1);
+    }
+
+});
+
+renderGallery();
+
+</script>
 
 </body>
 </html>
