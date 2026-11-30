@@ -469,17 +469,17 @@ footer {
 
         <div class="count-container">
             <div class="count-item">
-                <div class="count-number" id="diyaCount">-</div>
+                <div class="count-number" id="diyaCount">0</div>
                 <p>🪔 Diyas lit</p>
             </div>
 
             <div class="count-item">
-                <div class="count-number" id="flowerCount">-</div>
+                <div class="count-number" id="flowerCount">0</div>
                 <p>🌸 Flowers offered</p>
             </div>
 
             <div class="count-item">
-                <div class="count-number" id="visitorCount">-</div>
+                <div class="count-number" id="visitorCount">0</div>
                 <p>👥 Visitors</p>
             </div>
         </div>
@@ -622,72 +622,30 @@ let requestNumber = 0;
 function updateCounters(data) {
     if (!data) return;
 
-    document.getElementById("visitorCount").textContent =
-        data.visitors ?? 0;
-
-    document.getElementById("diyaCount").textContent =
-        data.diyas ?? 0;
-
-    document.getElementById("flowerCount").textContent =
-        data.flowers ?? 0;
+    document.getElementById("visitorCount").textContent = data.visitors ?? 0;
+    document.getElementById("diyaCount").textContent = data.diyas ?? 0;
+    document.getElementById("flowerCount").textContent = data.flowers ?? 0;
 }
 
-/* IMPROVED COUNTER READING WITH RETRIES */
-
-function readCounters(attempt = 0) {
+function readCounters() {
     const callback = "ekSmritiRead" + (++requestNumber);
     const script = document.createElement("script");
 
-    let completed = false;
-
-    function cleanup() {
+    window[callback] = function(data) {
+        updateCounters(data);
         delete window[callback];
         script.remove();
-    }
-
-    function retry() {
-        if (completed) return;
-
-        completed = true;
-        cleanup();
-
-        if (attempt < 3) {
-            setTimeout(function() {
-                readCounters(attempt + 1);
-            }, 1500);
-        }
-    }
-
-    window[callback] = function(data) {
-        if (completed) return;
-
-        if (
-            data &&
-            typeof data.visitors !== "undefined" &&
-            typeof data.diyas !== "undefined" &&
-            typeof data.flowers !== "undefined"
-        ) {
-            completed = true;
-            updateCounters(data);
-            cleanup();
-        } else {
-            retry();
-        }
     };
 
-    script.onerror = retry;
+    script.src = COUNTER_URL + "?callback=" + callback;
 
-    script.src =
-        COUNTER_URL +
-        "?callback=" + encodeURIComponent(callback) +
-        "&_=" + Date.now();
+    script.onerror = function() {
+        delete window[callback];
+        script.remove();
+    };
 
     document.body.appendChild(script);
-
-    setTimeout(retry, 10000);
 }
-
-/* SEND COUNTER ACTION */
 
 function sendCounterAction(action, device) {
     const frameName = "ekSmritiFrame" + (++requestNumber);
@@ -712,10 +670,7 @@ function sendCounterAction(action, device) {
     }
 
     addField("action", action);
-
-    if (device) {
-        addField("device", device);
-    }
+    if (device) addField("device", device);
 
     document.body.appendChild(form);
     form.submit();
@@ -728,8 +683,6 @@ function sendCounterAction(action, device) {
         frame.remove();
     }, 10000);
 }
-
-/* DIYA DEVICE ID */
 
 function getDiyaDeviceId() {
     let id = localStorage.getItem("ekSmritiDiyaDevice");
@@ -747,28 +700,21 @@ function getDiyaDeviceId() {
     return id;
 }
 
-/* LIGHT DIYA */
-
 function lightDiya() {
     document.getElementById("diyaDisplay").classList.add("show");
 
     if (localStorage.getItem("ekSmritiDiyaOffered")) {
         document.getElementById("offeringMessage").textContent =
             "🪔 आपने पहले ही दादी माँ की स्मृति में दीप अर्पित किया है।";
-
-        readCounters();
         return;
     }
 
     localStorage.setItem("ekSmritiDiyaOffered", "yes");
-
     sendCounterAction("diya", getDiyaDeviceId());
 
     document.getElementById("offeringMessage").textContent =
         "🪔 आपकी श्रद्धा का दीप दादी माँ की स्मृति में।";
 }
-
-/* OFFER FLOWER */
 
 function offerFlower() {
     sendCounterAction("flower");
@@ -777,12 +723,10 @@ function offerFlower() {
 
     for (let i = 0; i < 5; i++) {
         const petal = document.createElement("span");
-
         petal.className = "petal";
         petal.textContent = ["🌸", "🌷", "🌺"][i % 3];
         petal.style.left = (10 + Math.random() * 75) + "%";
         petal.style.animationDelay = (i * 0.18) + "s";
-
         layer.appendChild(petal);
 
         setTimeout(function() {
@@ -791,15 +735,12 @@ function offerFlower() {
     }
 
     bouquetCount = Math.min(bouquetCount + 1, 8);
-
     document.getElementById("bouquet").textContent =
         "💐" + "🌸".repeat(bouquetCount);
 
     document.getElementById("offeringMessage").textContent =
         "🌸 दादी माँ की स्मृति में सादर पुष्पांजलि।";
 }
-
-/* THANK YOU POPUP */
 
 function showThankYouPopup() {
     document.getElementById("thankYouPopup").classList.add("show");
@@ -833,12 +774,13 @@ function submitVisitorMessage(event) {
     button.textContent = "भेजा जा रहा है...";
     status.textContent = "कृपया प्रतीक्षा करें...";
 
-    const frameName = "ekSmritiMessageFrame" + Date.now();
-    const frame = document.createElement("iframe");
+    const id = "msg_" + Date.now() + "_" +
+        Math.random().toString(36).slice(2);
 
+    const frameName = "ekSmritiMessageFrame_" + Date.now();
+    const frame = document.createElement("iframe");
     frame.name = frameName;
     frame.style.display = "none";
-    document.body.appendChild(frame);
 
     const form = document.createElement("form");
     form.method = "POST";
@@ -857,40 +799,95 @@ function submitVisitorMessage(event) {
     addField("action", "message");
     addField("name", name);
     addField("message", message);
+    addField("id", id);
 
     document.body.appendChild(form);
+    document.body.appendChild(frame);
 
     let finished = false;
+    let pollCount = 0;
 
     function cleanup() {
         form.remove();
         frame.remove();
     }
 
-    function failSubmission() {
-        if (finished) return;
-
-        finished = true;
-
+    function restoreButton() {
         button.disabled = false;
-        button.textContent = "फिर से प्रयास करें";
-
-        status.textContent =
-            "संदेश भेजने की पुष्टि नहीं हो सकी। कृपया कुछ देर बाद फिर प्रयास करें।";
-
-        cleanup();
+        button.textContent = "संदेश भेजें";
     }
 
-    frame.addEventListener("load", function() {
-        if (frame.dataset.ready === "yes") {
-            // Cross-origin iframe load is not reliable proof of saving.
+    function showFailure() {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        restoreButton();
+        status.textContent =
+            "संदेश की पुष्टि नहीं हो सकी। कृपया कुछ देर बाद फिर प्रयास करें।";
+    }
+
+    function retryCheck() {
+        if (finished) return;
+        if (pollCount >= 8) {
+            showFailure();
+            return;
         }
-    });
+        setTimeout(confirmSaved, 2000);
+    }
 
-    frame.dataset.ready = "yes";
+    function confirmSaved() {
+        if (finished) return;
+
+        pollCount++;
+        const callback = "ekSmritiConfirm_" + Date.now() + "_" + pollCount;
+        const script = document.createElement("script");
+        let handled = false;
+
+        function removeCheck() {
+            delete window[callback];
+            script.remove();
+        }
+
+        window[callback] = function(result) {
+            if (handled || finished) return;
+            handled = true;
+            removeCheck();
+
+            if (result && result.saved === true) {
+                finished = true;
+                cleanup();
+                restoreButton();
+                document.getElementById("messageForm").reset();
+                status.textContent = "❤️ आपका संदेश सफलतापूर्वक प्राप्त हुआ है।";
+                showThankYouPopup();
+            } else {
+                retryCheck();
+            }
+        };
+
+        script.onerror = function() {
+            if (handled || finished) return;
+            handled = true;
+            removeCheck();
+            retryCheck();
+        };
+
+        script.src = COUNTER_URL +
+            "?action=checkMessage&id=" + encodeURIComponent(id) +
+            "&callback=" + encodeURIComponent(callback) +
+            "&_=" + Date.now();
+        document.body.appendChild(script);
+
+        setTimeout(function() {
+            if (handled || finished) return;
+            handled = true;
+            removeCheck();
+            retryCheck();
+        }, 8000);
+    }
+
     form.submit();
-
-    setTimeout(failSubmission, 10000);
+    setTimeout(confirmSaved, 2000);
 }
 
 document.getElementById("messageForm").addEventListener(
@@ -905,15 +902,9 @@ document.getElementById("thankYouPopup").addEventListener(
     }
 );
 
-/* INITIAL PAGE LOAD */
-
 window.addEventListener("load", function() {
-    // Read the existing saved totals immediately.
-    readCounters();
-
-    // Record this visit. The existing delayed reads will
-    // retrieve the updated totals after the visit request.
     sendCounterAction("visit");
+    readCounters();
 });
 </script>
 
