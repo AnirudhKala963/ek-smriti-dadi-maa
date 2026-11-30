@@ -1,164 +1,439 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>एक स्मृति बनने से पहले | शैला देवी</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
 * {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
 body {
-  font-family: 'Noto Serif Devanagari', serif;
-  background: #faf6ef;
-  color: #493b30;
-  text-align: center;
+    font-family: 'Noto Serif Devanagari', serif;
+    background: #faf6ef;
+    color: #493b30;
+    text-align: center;
 }
 
 .hero {
-  min-height: 90vh;
-  padding: 55px 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(145deg, #f7eadb, #fffaf2, #ead9c4);
+    padding: 55px 20px 35px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(145deg, #f7eadb, #fffaf2, #ead9c4);
 }
 
-.flower {
-  font-size: 30px;
-  margin-bottom: 18px;
+.photo-stage {
+    position: relative;
+    width: 280px;
+    margin-bottom: 22px;
 }
 
 .photo {
-  width: 190px;
-  height: 220px;
-  border: 5px solid #fff;
-  outline: 1px solid #b99a6b;
-  border-radius: 100px 100px 15px 15px;
-  background: #eee2d3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  color: #806b55;
-  box-shadow: 0 8px 25px #8c745033;
-  margin-bottom: 28px;
-  font-size: 15px;
+    width: 205px;
+    height: 205px;
+    margin: auto;
+    border: 5px solid #fff;
+    outline: 2px solid #b99a6b;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #eee2d3;
+    box-shadow: 0 8px 25px #8c745033;
+    position: relative;
+    z-index: 1;
 }
 
 .photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 90px 90px 10px 10px;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.diya-display {
+    position: absolute;
+    right: -2px;
+    bottom: 38px;
+    font-size: 38px;
+    opacity: 0;
+    transform: scale(0.4);
+    transition: 0.5s ease;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.diya-display.show {
+    opacity: 1;
+    transform: scale(1);
+    animation: diyaGlow 1.8s infinite alternate;
+}
+
+@keyframes diyaGlow {
+    from { filter: drop-shadow(0 0 3px #e8a23b); }
+    to { filter: drop-shadow(0 0 15px #ffb52e); }
+}
+
+.petal-layer {
+    position: absolute;
+    width: 205px;
+    height: 205px;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.petal {
+    position: absolute;
+    top: -25px;
+    font-size: 17px;
+    animation: petalFall 2.8s ease-in forwards;
+}
+
+@keyframes petalFall {
+    0% {
+        transform: translateY(-15px) rotate(0deg);
+        opacity: 0;
+    }
+    20%, 75% { opacity: 1; }
+    100% {
+        transform: translateY(195px) rotate(220deg);
+        opacity: 0;
+    }
+}
+
+.bouquet {
+    min-height: 32px;
+    margin-top: 8px;
+    font-size: 22px;
+    letter-spacing: 2px;
+    line-height: 1.5;
 }
 
 h1 {
-  font-size: clamp(30px, 7vw, 43px);
-  color: #795b39;
-  margin-bottom: 12px;
-}
-
-.subtitle {
-  font-size: 16px;
-  line-height: 2;
-  max-width: 500px;
-}
-
-.divider {
-  color: #b18b59;
-  margin: 25px 0;
-  letter-spacing: 7px;
-}
-
-.message {
-  max-width: 550px;
-  font-size: 17px;
-  line-height: 2.1;
-  margin: 0 auto;
+    font-size: clamp(27px, 7vw, 39px);
+    color: #795b39;
+    margin-bottom: 8px;
 }
 
 .date {
-  margin-top: 28px;
-  font-size: 14px;
-  color: #866d4e;
+    margin-top: 8px;
+    font-size: 15px;
+    color: #866d4e;
 }
 
-.sections {
-  padding: 55px 20px;
+.offerings {
+    margin: 28px auto 18px;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
 }
+
+.offer-btn {
+    border: 1px solid #c9a875;
+    background: #fffaf2;
+    color: #795b39;
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px #8c745022;
+}
+
+.offer-btn:active { transform: scale(0.97); }
+
+.offering-message {
+    color: #866d4e;
+    font-size: 14px;
+    min-height: 25px;
+    margin-bottom: 8px;
+}
+
+.tribute-counts {
+    width: 100%;
+    max-width: 520px;
+    margin: 18px auto 32px;
+    padding: 22px 12px;
+    background: #fffaf2;
+    border: 1px solid #dfc99f;
+    border-radius: 18px;
+    box-shadow: 0 5px 18px #8c745022;
+}
+
+.tribute-counts h2 {
+    color: #80633d;
+    font-size: 19px;
+    margin-bottom: 20px;
+}
+
+.count-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.count-number {
+    color: #b58a43;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.count-item p {
+    color: #806b55;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.counter-note {
+    font-size: 11px;
+    color: #9a8873;
+    margin-top: 16px;
+}
+
+.book-intro {
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 15px 20px 45px;
+}
+
+.book-intro h2 {
+    color: #795b39;
+    font-size: 27px;
+    margin-bottom: 15px;
+}
+
+.book-intro p {
+    font-size: 16px;
+    line-height: 2;
+    color: #806f5c;
+}
+
+.divider {
+    color: #b18b59;
+    margin: 20px 0;
+    letter-spacing: 7px;
+}
+
+.sections { padding: 45px 20px; }
 
 .sections h2 {
-  color: #795b39;
-  font-size: 27px;
-  margin-bottom: 12px;
+    color: #795b39;
+    font-size: 27px;
+    margin-bottom: 12px;
 }
 
 .intro {
-  margin-bottom: 35px;
-  color: #806f5c;
+    margin-bottom: 35px;
+    color: #806f5c;
 }
 
 .cards {
-  max-width: 850px;
-  margin: auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
+    max-width: 850px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
 }
 
 .card {
-  background: #fffdf9;
-  border: 1px solid #e7d8c4;
-  border-radius: 16px;
-  padding: 30px 18px;
-  text-decoration: none;
-  color: #604b36;
-  box-shadow: 0 5px 18px #765b3010;
-  transition: 0.3s;
+    display: block;
+    background: #fffdf9;
+    border: 1px solid #e7d8c4;
+    border-radius: 16px;
+    padding: 30px 18px;
+    text-decoration: none;
+    color: #604b36;
+    box-shadow: 0 5px 18px #765b3010;
+    transition: 0.3s;
+    cursor: pointer;
 }
 
 .card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 25px #765b3020;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px #765b3020;
 }
 
 .icon {
-  font-size: 37px;
-  margin-bottom: 13px;
+    font-size: 37px;
+    margin-bottom: 13px;
 }
 
 .card h3 {
-  font-size: 20px;
-  margin-bottom: 10px;
+    font-size: 20px;
+    margin-bottom: 10px;
 }
 
 .card p {
-  font-size: 14px;
-  line-height: 1.8;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.message-section {
+    max-width: 650px;
+    margin: 10px auto 45px;
+    padding: 30px 20px;
+    background: #fffaf2;
+    border: 1px solid #dfc99f;
+    border-radius: 18px;
+    box-shadow: 0 5px 18px #8c745022;
+}
+
+.message-section h2 {
+    color: #795b39;
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.message-section .message-intro {
+    color: #806f5c;
+    font-size: 14px;
+    line-height: 1.9;
+    margin-bottom: 22px;
+}
+
+.message-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.message-form input,
+.message-form textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #d9c6a8;
+    border-radius: 10px;
+    background: #fffdf9;
+    color: #493b30;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+.message-form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.message-form input:focus,
+.message-form textarea:focus {
+    border-color: #b58a43;
+}
+
+.submit-btn {
+    border: none;
+    border-radius: 30px;
+    padding: 13px 20px;
+    background: #b58a43;
+    color: white;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.submit-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.review-note {
+    color: #8b7862;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-top: 16px;
+}
+
+/* THANK YOU POPUP */
+
+.popup-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(48, 35, 22, 0.55);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.popup-overlay.show {
+    display: flex;
+}
+
+.popup-box {
+    width: 100%;
+    max-width: 390px;
+    padding: 30px 22px;
+    background: #fffaf2;
+    border: 1px solid #dfc99f;
+    border-radius: 20px;
+    box-shadow: 0 12px 40px #0003;
+}
+
+.popup-icon {
+    font-size: 42px;
+    margin-bottom: 12px;
+}
+
+.popup-box h2 {
+    color: #795b39;
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+.popup-box p {
+    color: #806f5c;
+    font-size: 14px;
+    line-height: 1.9;
+    margin-bottom: 20px;
+}
+
+.popup-link {
+    display: inline-block;
+    text-decoration: none;
+    background: #b58a43;
+    color: white;
+    padding: 11px 23px;
+    border-radius: 25px;
+    font-size: 14px;
+}
+
+.popup-close {
+    display: block;
+    margin: 15px auto 0;
+    border: none;
+    background: transparent;
+    color: #806f5c;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
 }
 
 .quote {
-  background: #eee2d3;
-  padding: 45px 20px;
-  font-size: 19px;
-  line-height: 2.2;
-  color: #765c3c;
+    background: #eee2d3;
+    padding: 45px 20px;
+    font-size: 19px;
+    line-height: 2.2;
+    color: #765c3c;
 }
 
 footer {
-  padding: 25px 15px;
-  font-size: 13px;
-  line-height: 2;
-  color: #8b7862;
+    padding: 25px 15px;
+    font-size: 13px;
+    line-height: 2;
+    color: #8b7862;
 }
 </style>
 </head>
@@ -167,113 +442,437 @@ footer {
 
 <section class="hero">
 
-  <div class="flower">🌸</div>
+    <div class="photo-stage">
+        <div class="photo">
+            <img src="dadi-maa.jpg.png" alt="श्रीमती शैला देवी">
+        </div>
 
-  <div class="photo">
-    <img src="dadi-maa.jpg" alt="श्रीमती शैला देवी">
-  </div>
+        <div class="diya-display" id="diyaDisplay">🪔</div>
+        <div class="petal-layer" id="petalLayer"></div>
+        <div class="bouquet" id="bouquet"></div>
+    </div>
 
-  <h1>एक स्मृति बनने से पहले</h1>
+    <h1>श्रीमती शैला देवी</h1>
 
-  <p class="subtitle">
-    श्रीमती शैला देवी की स्मृतियों को समर्पित
-    <br>
-    उनका जीवन, उनका प्रेम, शक्ति और विरासत की एक कहानी
-  </p>
+    <p class="date">01 जनवरी 1934 — 23 दिसम्बर 2025</p>
 
-  <div class="divider">✦ ❀ ✦</div>
+    <div class="offerings">
+        <button class="offer-btn" onclick="lightDiya()">🪔 दीप जलाएँ</button>
+        <button class="offer-btn" onclick="offerFlower()">🌸 पुष्प अर्पित करें</button>
+    </div>
 
-  <p class="message">
-    कुछ लोग हमारे बीच से चले जाते हैं,
-    लेकिन उनके संस्कार, उनका प्रेम और उनकी कहानियाँ
-    हमेशा हमारे साथ रहती हैं।
-    <br>
-    यह छोटा-सा प्रयास उन्हीं यादों को
-    आने वाली पीढ़ियों तक पहुँचाने के लिए है।
-  </p>
+    <p class="offering-message" id="offeringMessage">
+        अपनी श्रद्धा और प्रेम अर्पित करें।
+    </p>
 
-  <p class="date">
-    01 जनवरी 1934 — 23 दिसम्बर 2025
-  </p>
+    <section class="tribute-counts">
+        <h2>श्रद्धांजलि अर्पित करने वाले</h2>
 
+        <div class="count-container">
+            <div class="count-item">
+                <div class="count-number" id="diyaCount">0</div>
+                <p>🪔 Diyas lit</p>
+            </div>
+
+            <div class="count-item">
+                <div class="count-number" id="flowerCount">0</div>
+                <p>🌸 Flowers offered</p>
+            </div>
+
+            <div class="count-item">
+                <div class="count-number" id="visitorCount">0</div>
+                <p>👥 Visitors</p>
+            </div>
+        </div>
+
+        <p class="counter-note">
+            आपकी श्रद्धा और प्रेम ही सबसे अनमोल भेंट है।
+        </p>
+    </section>
+</section>
+
+<section class="book-intro">
+    <h2>एक स्मृति बनने से पहले</h2>
+    <div class="divider">✦ ❀ ✦</div>
+
+    <p>
+        कुछ लोग हमारे बीच से चले जाते हैं,
+        लेकिन उनके संस्कार, उनका प्रेम और उनकी कहानियाँ
+        हमेशा हमारे साथ रहती हैं।
+        <br><br>
+        यह पुस्तक हमारी प्यारी दादी माँ के जीवन,
+        उनके संघर्षों, उनके प्रेम और उनके अनमोल
+        संस्कारों को आने वाली पीढ़ियों तक पहुँचाने
+        का एक छोटा-सा प्रयास है।
+    </p>
 </section>
 
 <section class="sections" id="memories">
+    <h2>उनकी यादों का संसार</h2>
 
-  <h2>उनकी यादों का संसार</h2>
+    <p class="intro">
+        आइए, उनके जीवन के कुछ अनमोल पलों को फिर से जीएँ।
+    </p>
 
-  <p class="intro">
-    आइए, उनके जीवन के कुछ अनमोल पलों को फिर से जीएँ।
-  </p>
+    <div class="cards">
+        <a href="editions.html" class="card">
+            <div class="icon">📖</div>
+            <h3>उनकी जीवन गाथा</h3>
+            <p>पढ़िए उनकी पूरी कहानी, एक खूबसूरत किताब के रूप में।</p>
+        </a>
 
-  <div class="cards">
+        <a href="videos.html" class="card">
+            <div class="icon">🎥</div>
+            <h3>यादों के कुछ पल</h3>
+            <p>देखिए उनके जीवन से जुड़ी तस्वीरें और वीडियो।</p>
+        </a>
 
-    <!-- BOOK SECTION: NOW OPENS EDITION SELECTION -->
+        <a href="photos.html" class="card">
+            <div class="icon">🖼️</div>
+            <h3>तस्वीरों का सफ़र</h3>
+            <p>उनकी जिंदगी के अनमोल पलों की एक झलक।</p>
+        </a>
 
-    <a href="editions.html" class="card">
-
-      <div class="icon">📖</div>
-
-      <h3>उनकी जीवन गाथा</h3>
-
-      <p>पढ़िए उनकी पूरी कहानी, एक खूबसूरत किताब के रूप में।</p>
-
-    </a>
-
-    <a href="#videos" class="card">
-
-      <div class="icon">🎥</div>
-
-      <h3>यादों के कुछ पल</h3>
-
-      <p>देखिए उनके जीवन से जुड़ी तस्वीरें और वीडियो।</p>
-
-    </a>
-
-    <a href="#photos" class="card">
-
-      <div class="icon">🖼️</div>
-
-      <h3>तस्वीरों का सफ़र</h3>
-
-      <p>उनकी जिंदगी के अनमोल पलों की एक झलक।</p>
-
-    </a>
-
-    <a href="#messages" class="card">
-
-      <div class="icon">❤️</div>
-
-      <h3>दिल से कुछ शब्द</h3>
-
-      <p>परिवार के प्रेम भरे संदेश, कविताएँ और यादें।</p>
-
-    </a>
-
-  </div>
-
+        <a href="dil-ki-baat.html" class="card">
+            <div class="icon">💌</div>
+            <h3>दिल की बात</h3>
+            <p>दादी माँ की याद में लिखे प्रेम भरे संदेश और भावनाएँ पढ़ें।</p>
+        </a>
+    </div>
 </section>
 
+<section class="message-section" id="messages">
+
+    <h2>अपने मन की बात लिखें</h2>
+
+    <p class="message-intro">
+        दादी माँ से जुड़ी कोई याद, संदेश या श्रद्धांजलि
+        हमारे साथ साझा करें।
+    </p>
+
+    <form class="message-form" id="messageForm">
+        <input
+            type="text"
+            id="visitorName"
+            placeholder="अपना नाम लिखें"
+            maxlength="60"
+            required
+        >
+
+        <textarea
+            id="visitorMessage"
+            placeholder="अपना संदेश यहाँ लिखें..."
+            maxlength="1000"
+            required
+        ></textarea>
+
+        <button type="submit" class="submit-btn" id="submitMessageBtn">
+            संदेश भेजें
+        </button>
+    </form>
+
+    <p class="review-note" id="messageStatus" aria-live="polite">
+        ❤️ आपका संदेश साझा होते ही 'दिल की बात' पृष्ठ पर दिखाई देगा।
+        <br>
+        कृपया कोई निजी जानकारी साझा न करें।
+    </p>
+</section>
+
+<!-- THANK YOU POPUP -->
+
+<div class="popup-overlay" id="thankYouPopup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+    <div class="popup-box">
+        <div class="popup-icon">💌</div>
+        <h2 id="popupTitle">धन्यवाद!</h2>
+
+        <p>
+            दादी माँ के प्रति अपने प्रेम और भावनाएँ साझा करने के लिए धन्यवाद।
+            <br><br>
+            आप अपनी बात अब 'दिल की बात' पृष्ठ पर पढ़ सकते हैं।
+        </p>
+
+        <a class="popup-link" href="dil-ki-baat.html">
+            दिल की बात पढ़ें
+        </a>
+
+        <button class="popup-close" type="button" onclick="closeThankYouPopup()">
+            वापस जाएँ
+        </button>
+    </div>
+</div>
+
 <section class="quote">
-
-  कुछ रिश्ते समय के साथ समाप्त नहीं होते,
-  वे यादों में हमेशा जीवित रहते हैं।
-
+    कुछ रिश्ते समय के साथ समाप्त नहीं होते,
+    वे यादों में हमेशा जीवित रहते हैं।
 </section>
 
 <footer>
-
-  प्रेम और श्रद्धा के साथ
-
-  <br>
-
-  शैला देवी की स्मृति में
-
-  <br>
-
-  © 2026 | एक स्मृति बनने से पहले
-
+    प्रेम और श्रद्धा के साथ
+    <br>
+    शैला देवी की स्मृति में
+    <br>
+    © 2026 | एक स्मृति बनने से पहले
 </footer>
+
+<script>
+const COUNTER_URL = "https://script.google.com/macros/s/AKfycbzid6o5buFCMoFMy3aai_L459aoRzRYBv7uURSKvJyR3TDc06SzJ6XcGZYwHDl8meHY/exec";
+
+let bouquetCount = 0;
+let requestNumber = 0;
+
+function updateCounters(data) {
+    if (!data) return;
+
+    document.getElementById("visitorCount").textContent = data.visitors ?? 0;
+    document.getElementById("diyaCount").textContent = data.diyas ?? 0;
+    document.getElementById("flowerCount").textContent = data.flowers ?? 0;
+}
+
+function readCounters() {
+    const callback = "ekSmritiRead" + (++requestNumber);
+    const script = document.createElement("script");
+
+    window[callback] = function(data) {
+        updateCounters(data);
+        delete window[callback];
+        script.remove();
+    };
+
+    script.src = COUNTER_URL + "?callback=" + callback;
+
+    script.onerror = function() {
+        delete window[callback];
+        script.remove();
+    };
+
+    document.body.appendChild(script);
+}
+
+function sendCounterAction(action, device) {
+    const frameName = "ekSmritiFrame" + (++requestNumber);
+
+    const frame = document.createElement("iframe");
+    frame.name = frameName;
+    frame.style.display = "none";
+    document.body.appendChild(frame);
+
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = COUNTER_URL;
+    form.target = frameName;
+    form.style.display = "none";
+
+    function addField(name, value) {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = value;
+        form.appendChild(input);
+    }
+
+    addField("action", action);
+    if (device) addField("device", device);
+
+    document.body.appendChild(form);
+    form.submit();
+    form.remove();
+
+    setTimeout(readCounters, 1500);
+    setTimeout(readCounters, 3500);
+
+    setTimeout(function() {
+        frame.remove();
+    }, 10000);
+}
+
+function getDiyaDeviceId() {
+    let id = localStorage.getItem("ekSmritiDiyaDevice");
+
+    if (!id) {
+        id = "d" + (
+            window.crypto && crypto.randomUUID
+                ? crypto.randomUUID()
+                : Math.random().toString(36).slice(2) + Date.now()
+        );
+
+        localStorage.setItem("ekSmritiDiyaDevice", id);
+    }
+
+    return id;
+}
+
+function lightDiya() {
+    document.getElementById("diyaDisplay").classList.add("show");
+
+    if (localStorage.getItem("ekSmritiDiyaOffered")) {
+        document.getElementById("offeringMessage").textContent =
+            "🪔 आपने पहले ही दादी माँ की स्मृति में दीप अर्पित किया है।";
+        return;
+    }
+
+    localStorage.setItem("ekSmritiDiyaOffered", "yes");
+    sendCounterAction("diya", getDiyaDeviceId());
+
+    document.getElementById("offeringMessage").textContent =
+        "🪔 आपकी श्रद्धा का दीप दादी माँ की स्मृति में।";
+}
+
+function offerFlower() {
+    sendCounterAction("flower");
+
+    const layer = document.getElementById("petalLayer");
+
+    for (let i = 0; i < 5; i++) {
+        const petal = document.createElement("span");
+        petal.className = "petal";
+        petal.textContent = ["🌸", "🌷", "🌺"][i % 3];
+        petal.style.left = (10 + Math.random() * 75) + "%";
+        petal.style.animationDelay = (i * 0.18) + "s";
+        layer.appendChild(petal);
+
+        setTimeout(function() {
+            petal.remove();
+        }, 3500);
+    }
+
+    bouquetCount = Math.min(bouquetCount + 1, 8);
+    document.getElementById("bouquet").textContent =
+        "💐" + "🌸".repeat(bouquetCount);
+
+    document.getElementById("offeringMessage").textContent =
+        "🌸 दादी माँ की स्मृति में सादर पुष्पांजलि।";
+}
+
+function showThankYouPopup() {
+    document.getElementById("thankYouPopup").classList.add("show");
+}
+
+function closeThankYouPopup() {
+    document.getElementById("thankYouPopup").classList.remove("show");
+}
+
+/* MESSAGE SUBMISSION */
+
+function submitVisitorMessage(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("visitorName").value.trim();
+    const message = document.getElementById("visitorMessage").value.trim();
+    const button = document.getElementById("submitMessageBtn");
+    const status = document.getElementById("messageStatus");
+
+    if (!name || !message) {
+        status.textContent = "कृपया अपना नाम और संदेश लिखें।";
+        return;
+    }
+
+    if (name.length > 60 || message.length > 1000) {
+        status.textContent = "कृपया संदेश की निर्धारित सीमा में लिखें।";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "भेजा जा रहा है...";
+    status.textContent = "कृपया प्रतीक्षा करें...";
+
+    const frameName = "ekSmritiMessageFrame" + Date.now();
+    const frame = document.createElement("iframe");
+
+    frame.name = frameName;
+    frame.style.display = "none";
+    document.body.appendChild(frame);
+
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = COUNTER_URL;
+    form.target = frameName;
+    form.style.display = "none";
+
+    function addField(fieldName, value) {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = fieldName;
+        input.value = value;
+        form.appendChild(input);
+    }
+
+    addField("action", "message");
+    addField("name", name);
+    addField("message", message);
+
+    document.body.appendChild(form);
+
+    let finished = false;
+
+    function cleanup() {
+        form.remove();
+        frame.remove();
+    }
+
+    function failSubmission() {
+        if (finished) return;
+        finished = true;
+
+        button.disabled = false;
+        button.textContent = "फिर से प्रयास करें";
+
+        status.textContent =
+            "संदेश भेजने की पुष्टि नहीं हो सकी। कृपया कुछ देर बाद फिर प्रयास करें।";
+
+        cleanup();
+    }
+
+    function finishSubmission() {
+        if (finished) return;
+        finished = true;
+
+        button.disabled = false;
+        button.textContent = "संदेश भेजें";
+
+        document.getElementById("visitorName").value = "";
+        document.getElementById("visitorMessage").value = "";
+
+        status.textContent =
+            "💌 धन्यवाद! आपका संदेश भेज दिया गया है।";
+
+        showThankYouPopup();
+
+        cleanup();
+    }
+
+    // This iframe load is not a reliable proof that Apps Script saved the row.
+    // Avoid showing a false success message.
+    frame.addEventListener("load", function() {
+        if (frame.dataset.ready === "yes") {
+            // A response has arrived, but ContentService does not expose
+            // a dependable cross-origin success signal to this page.
+        }
+    });
+
+    frame.dataset.ready = "yes";
+    form.submit();
+
+    // Do not claim success without a verifiable server response.
+    setTimeout(failSubmission, 10000);
+}
+
+document.getElementById("messageForm").addEventListener(
+    "submit",
+    submitVisitorMessage
+);
+
+document.getElementById("thankYouPopup").addEventListener(
+    "click",
+    function(event) {
+        if (event.target === this) closeThankYouPopup();
+    }
+);
+
+window.addEventListener("load", function() {
+    sendCounterAction("visit");
+    readCounters();
+});
+</script>
 
 </body>
 </html>
