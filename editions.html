@@ -1,1 +1,262 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Choose Your Edition | Ek Smruti</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f7f2e9;
+  color: #59452f;
+  font-family: 'Cormorant Garamond', serif;
+}
+
+header {
+  text-align: center;
+  padding: 35px 15px 20px;
+}
+
+.back {
+  text-decoration: none;
+  color: #967343;
+  font-size: 15px;
+}
+
+h1 {
+  font-size: clamp(30px, 5vw, 45px);
+  font-weight: 500;
+  margin: 22px 0 5px;
+  color: #806039;
+}
+
+.subtitle {
+  font-size: 18px;
+  color: #9b8568;
+  letter-spacing: 1px;
+}
+
+.gold-line {
+  width: 85px;
+  height: 1px;
+  background: #b99a64;
+  margin: 22px auto;
+}
+
+main {
+  max-width: 900px;
+  margin: auto;
+  padding: 10px 22px 55px;
+}
+
+.editions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.edition {
+  background: #fffdf8;
+  border: 1px solid #dfcfad;
+  padding: 25px 18px;
+  text-align: center;
+  text-decoration: none;
+  color: #644c30;
+  transition: .3s ease;
+  box-shadow: 0 8px 25px rgba(90,65,30,.07);
+}
+
+.edition:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(90,65,30,.13);
+}
+
+.cover {
+  width: 100%;
+  max-width: 245px;
+  aspect-ratio: 3 / 4;
+  margin: auto;
+  border: 1px solid #d7c39e;
+  background: linear-gradient(145deg,#f8f0dc,#e9d9b8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+}
+
+.cover-inner {
+  border: 1px solid #ae8d55;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.cover h2 {
+  font-size: clamp(20px, 3vw, 29px);
+  font-weight: 500;
+  line-height: 1.7;
+  color: #795b35;
+  margin: 10px 0;
+}
+
+.cover .ornament {
+  font-size: 25px;
+  color: #a48651;
+}
+
+.cover small {
+  color: #9b8055;
+  letter-spacing: 2px;
+}
+
+.edition h3 {
+  font-size: 25px;
+  font-weight: 600;
+  margin: 22px 0 3px;
+}
+
+.edition p {
+  font-size: 16px;
+  color: #927b5e;
+  margin: 5px 0 18px;
+}
+
+.open-label {
+  display: inline-block;
+  background: #806039;
+  color: white;
+  padding: 9px 25px;
+  border-radius: 25px;
+  font-size: 15px;
+}
+
+.coming .open-label {
+  background: #b9a98e;
+}
+
+.coming {
+  opacity: .85;
+  cursor: default;
+}
+
+footer {
+  text-align: center;
+  padding: 25px 10px;
+  color: #9b8568;
+  font-size: 15px;
+}
+
+@media(max-width: 550px) {
+  .editions {
+    gap: 12px;
+  }
+
+  .edition {
+    padding: 12px 8px;
+  }
+
+  .edition h3 {
+    font-size: 20px;
+  }
+
+  .edition p {
+    font-size: 13px;
+  }
+
+  .open-label {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a class="back" href="index.html">← Back to Home</a>
+
+  <h1>एक स्मृति बनने से पहले</h1>
+
+  <div class="subtitle">
+    A Beautiful Life · A Timeless Memory
+  </div>
+
+  <div class="gold-line"></div>
+
+  <p>Choose Your Preferred Edition</p>
+</header>
+
+<main>
+  <div class="editions">
+
+    <!-- HINDI EDITION -->
+    <a class="edition"
+       href="book-hindi.html">
+
+      <div class="cover">
+        <div class="cover-inner">
+          <div class="ornament">❦</div>
+          <small>एक स्मृति</small>
+          <h2>बनने से पहले</h2>
+          <div class="ornament">❦</div>
+          <small>हिन्दी संस्करण</small>
+        </div>
+      </div>
+
+      <h3>हिन्दी संस्करण</h3>
+      <p>Read the story in Hindi</p>
+
+      <span class="open-label">
+        Read Book →
+      </span>
+
+    </a>
+
+    <!-- ENGLISH EDITION -->
+    <div class="edition coming">
+
+      <div class="cover">
+        <div class="cover-inner">
+          <div class="ornament">❦</div>
+          <small>A BEAUTIFUL STORY</small>
+          <h2>A Life<br>Remembered</h2>
+          <div class="ornament">❦</div>
+          <small>ENGLISH EDITION</small>
+        </div>
+      </div>
+
+      <h3>English Edition</h3>
+      <p>English translation</p>
+
+      <span class="open-label">
+        Coming Soon
+      </span>
+
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  Forever Remembered · Forever Loved
+  <br>
+  In loving memory of Dadi Maa
+</footer>
+
+</body>
+</html>
+
