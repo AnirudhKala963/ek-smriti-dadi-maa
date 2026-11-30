@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -47,11 +48,17 @@ header p {
   min-height: 65vh;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   padding: 12px;
+  overflow: auto;
 }
 
-#book { margin: auto; }
+#book {
+  margin: auto;
+  visibility: hidden;
+  transform: scale(1);
+  transform-origin: center top;
+}
 
 .page {
   background: #fffdf8;
@@ -72,8 +79,9 @@ header p {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 16px;
-  margin: 22px 8px;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 8px;
 }
 
 button {
@@ -81,7 +89,7 @@ button {
   color: white;
   border: none;
   border-radius: 25px;
-  padding: 11px 22px;
+  padding: 11px 18px;
   font-family: inherit;
   font-size: 14px;
   cursor: pointer;
@@ -92,6 +100,27 @@ button:disabled { opacity: .4; }
 #page-count {
   color: #80694c;
   font-size: 13px;
+  min-width: 55px;
+}
+
+.zoom-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 8px;
+}
+
+.zoom-controls button {
+  min-width: 42px;
+  padding: 9px 14px;
+  font-size: 17px;
+}
+
+#zoom-level {
+  color: #80694c;
+  font-size: 13px;
+  min-width: 48px;
 }
 
 #status {
@@ -114,8 +143,9 @@ footer {
 
 @media(max-width:480px) {
   h1 { font-size: 22px; }
-  .controls { gap: 9px; }
-  button { padding: 10px 15px; }
+  .controls { gap: 8px; }
+  button { padding: 10px 13px; }
+  .book-area { padding: 8px 4px; }
 }
 </style>
 </head>
@@ -140,6 +170,13 @@ footer {
   <button id="next" disabled>आगे →</button>
 </div>
 
+<div class="zoom-controls">
+  <button id="zoom-out" aria-label="Zoom out">−</button>
+  <span id="zoom-level">100%</span>
+  <button id="zoom-in" aria-label="Zoom in">+</button>
+  <button id="zoom-reset">रीसेट</button>
+</div>
+
 <p class="hint">
 पन्ना पलटने के लिए कोने को खींचें या स्वाइप करें।
 </p>
@@ -160,6 +197,11 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
 let pageFlip;
+let zoom = 1;
+
+const MIN_ZOOM = 0.8;
+const MAX_ZOOM = 1.6;
+const ZOOM_STEP = 0.1;
 
 async function loadBook() {
   const status = document.getElementById("status");
@@ -168,11 +210,12 @@ async function loadBook() {
   try {
     const pdf = await pdfjsLib.getDocument(PDF_URL).promise;
 
+    // Prepare pages without displaying the original PDF pages
+    // separately on the website.
     const pageElements = [];
 
     for (let i = 1; i <= pdf.numPages; i++) {
       const pdfPage = await pdf.getPage(i);
-
       const viewport = pdfPage.getViewport({ scale: 1.5 });
 
       const page = document.createElement("div");
@@ -187,7 +230,6 @@ async function loadBook() {
       canvas.height = Math.ceil(viewport.height);
 
       page.appendChild(canvas);
-      book.appendChild(page);
       pageElements.push(page);
 
       await pdfPage.render({
@@ -196,7 +238,7 @@ async function loadBook() {
       }).promise;
 
       status.textContent =
-        "पृष्ठ तैयार हो रहे हैं: " + i + " / " + pdf.numPages;
+        "पुस्तक तैयार हो रही है: " + i + " / " + pdf.numPages;
     }
 
     pageFlip = new St.PageFlip(book, {
@@ -216,8 +258,10 @@ async function loadBook() {
       autoSize: true
     });
 
+    // Only the PageFlip reader is placed in the visible book area.
     pageFlip.loadFromHTML(pageElements);
 
+    book.style.visibility = "visible";
     status.style.display = "none";
 
     function updateControls() {
@@ -243,17 +287,44 @@ async function loadBook() {
     updateControls();
 
   } catch (error) {
-    console.error(error);
-    status.innerHTML =
-      "पुस्तक लोड नहीं हो सकी। कृपया इंटरनेट कनेक्शन जाँचें।" +
-      '<br><br><a href="' + PDF_URL +
-      '" target="_blank">PDF सीधे खोलें</a>';
+    console.error("Book loading error:", error);
+    status.textContent =
+      "पुस्तक लोड नहीं हो सकी। कृपया इंटरनेट कनेक्शन जाँचें और पृष्ठ दोबारा खोलें।";
   }
 }
 
+function updateZoom() {
+  const book = document.getElementById("book");
+
+  book.style.transform = "scale(" + zoom + ")";
+  document.getElementById("zoom-level").textContent =
+    Math.round(zoom * 100) + "%";
+
+  document.getElementById("zoom-out").disabled =
+    zoom <= MIN_ZOOM;
+
+  document.getElementById("zoom-in").disabled =
+    zoom >= MAX_ZOOM;
+}
+
+document.getElementById("zoom-in").onclick = () => {
+  zoom = Math.min(MAX_ZOOM, +(zoom + ZOOM_STEP).toFixed(1));
+  updateZoom();
+};
+
+document.getElementById("zoom-out").onclick = () => {
+  zoom = Math.max(MIN_ZOOM, +(zoom - ZOOM_STEP).toFixed(1));
+  updateZoom();
+};
+
+document.getElementById("zoom-reset").onclick = () => {
+  zoom = 1;
+  updateZoom();
+};
+
 loadBook();
+updateZoom();
 </script>
 
 </body>
 </html>
-
