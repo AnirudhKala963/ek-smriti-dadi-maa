@@ -64,7 +64,6 @@ header p {
   transform: translate(0px, 0px) scale(1);
   transform-origin: center top;
   will-change: transform;
-  touch-action: none;
 }
 
 .page {
@@ -136,9 +135,9 @@ footer {
 <div id="page-count"></div>
 
 <p class="hint">
-पन्ना पलटने के लिए एक उँगली से स्वाइप करें।<br>
-बड़ा देखने के लिए दो उँगलियों से फैलाएँ या सिकोड़ें।<br>
-बड़ा करने के बाद एक उँगली से पुस्तक को किसी भी दिशा में खिसकाएँ।
+पन्ना पलटने के लिए उँगली से स्वाइप करें।<br>
+दो उँगलियों से फैलाकर या सिकोड़कर ज़ूम करें।<br>
+ज़ूम करने के बाद एक उँगली से पुस्तक को खिसकाएँ।
 </p>
 
 <footer>
@@ -157,9 +156,9 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
 const book = document.getElementById("book");
+const bookArea = document.getElementById("book-area");
 
 let pageFlip = null;
-
 let zoom = 1;
 let panX = 0;
 let panY = 0;
@@ -183,7 +182,7 @@ function updatePageCount() {
 }
 
 
-// Touch and pointer gesture handling
+// Gesture handling
 
 const activePointers = new Map();
 
@@ -191,52 +190,47 @@ let gestureMode = null;
 
 let pinchStartDistance = 0;
 let pinchStartZoom = 1;
-let pinchStartX = 0;
-let pinchStartY = 0;
 let pinchStartPanX = 0;
 let pinchStartPanY = 0;
+let pinchStartMidX = 0;
+let pinchStartMidY = 0;
 
 let dragStartX = 0;
 let dragStartY = 0;
 let dragStartPanX = 0;
 let dragStartPanY = 0;
 
-function distanceBetween(a, b) {
-  const dx = a.x - b.x;
-  const dy = a.y - b.y;
-  return Math.sqrt(dx * dx + dy * dy);
+function getDistance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-function midpointBetween(a, b) {
+function getMidpoint(a, b) {
   return {
     x: (a.x + b.x) / 2,
     y: (a.y + b.y) / 2
   };
 }
 
-function beginPinch() {
+function startPinch() {
   const points = Array.from(activePointers.values());
-
   if (points.length < 2) return;
 
-  const a = points[0];
-  const b = points[1];
+  const midpoint = getMidpoint(points[0], points[1]);
 
-  const midpoint = midpointBetween(a, b);
+  pinchStartDistance = Math.max(
+    getDistance(points[0], points[1]), 1
+  );
 
-  pinchStartDistance = Math.max(distanceBetween(a, b), 1);
   pinchStartZoom = zoom;
-
-  pinchStartX = midpoint.x;
-  pinchStartY = midpoint.y;
-
   pinchStartPanX = panX;
   pinchStartPanY = panY;
+  pinchStartMidX = midpoint.x;
+  pinchStartMidY = midpoint.y;
 
   gestureMode = "pinch";
 }
 
-function beginDrag(point) {
+function startDrag(point) {
   gestureMode = "drag";
 
   dragStartX = point.x;
@@ -246,7 +240,7 @@ function beginDrag(point) {
   dragStartPanY = panY;
 }
 
-book.addEventListener("pointerdown", (event) => {
+book.addEventListener("pointerdown", event => {
   activePointers.set(event.pointerId, {
     x: event.clientX,
     y: event.clientY
@@ -254,26 +248,25 @@ book.addEventListener("pointerdown", (event) => {
 
   if (activePointers.size >= 2) {
     event.preventDefault();
-    event.stopPropagation();
+    event.stopImmediatePropagation();
 
-    beginPinch();
+    startPinch();
     return;
   }
 
   if (zoom > 1) {
     event.preventDefault();
-    event.stopPropagation();
+    event.stopImmediatePropagation();
 
-    beginDrag({
+    startDrag({
       x: event.clientX,
       y: event.clientY
     });
   }
-
 }, true);
 
 
-book.addEventListener("pointermove", (event) => {
+book.addEventListener("pointermove", event => {
   if (!activePointers.has(event.pointerId)) return;
 
   activePointers.set(event.pointerId, {
@@ -283,19 +276,19 @@ book.addEventListener("pointermove", (event) => {
 
   if (activePointers.size >= 2) {
     event.preventDefault();
-    event.stopPropagation();
+    event.stopImmediatePropagation();
 
     if (gestureMode !== "pinch") {
-      beginPinch();
+      startPinch();
       return;
     }
 
     const points = Array.from(activePointers.values());
-    const a = points[0];
-    const b = points[1];
+    const midpoint = getMidpoint(points[0], points[1]);
 
-    const midpoint = midpointBetween(a, b);
-    const currentDistance = Math.max(distanceBetween(a, b), 1);
+    const currentDistance = Math.max(
+      getDistance(points[0], points[1]), 1
+    );
 
     const newZoom = Math.min(
       MAX_ZOOM,
@@ -305,19 +298,22 @@ book.addEventListener("pointermove", (event) => {
       )
     );
 
-    const scaleRatio = newZoom / pinchStartZoom;
+    const ratio = newZoom / pinchStartZoom;
 
     panX =
-      midpoint.x -
-      pinchStartX +
-      (pinchStartPanX * scaleRatio);
+      midpoint.x - pinchStartMidX +
+      (pinchStartPanX * ratio);
 
     panY =
-      midpoint.y -
-      pinchStartY +
-      (pinchStartPanY * scaleRatio);
+      midpoint.y - pinchStartMidY +
+      (pinchStartPanY * ratio);
 
     zoom = newZoom;
+
+    if (zoom === 1) {
+      panX = 0;
+      panY = 0;
+    }
 
     updateTransform();
     return;
@@ -325,14 +321,13 @@ book.addEventListener("pointermove", (event) => {
 
   if (gestureMode === "drag" && zoom > 1) {
     event.preventDefault();
-    event.stopPropagation();
+    event.stopImmediatePropagation();
 
-    panX = dragStartPanX + (event.clientX - dragStartX);
-    panY = dragStartPanY + (event.clientY - dragStartY);
+    panX = dragStartPanX + event.clientX - dragStartX;
+    panY = dragStartPanY + event.clientY - dragStartY;
 
     updateTransform();
   }
-
 }, true);
 
 
@@ -345,10 +340,8 @@ function finishPointer(event) {
   }
 
   if (activePointers.size === 1 && zoom > 1) {
-    const remainingPoint =
-      Array.from(activePointers.values())[0];
-
-    beginDrag(remainingPoint);
+    const remaining = Array.from(activePointers.values())[0];
+    startDrag(remaining);
   } else {
     gestureMode = null;
   }
@@ -358,14 +351,13 @@ book.addEventListener("pointerup", finishPointer, true);
 book.addEventListener("pointercancel", finishPointer, true);
 
 
-// Load PDF and create the 3D book
+// Load PDF and create 3D page-flip reader
 
 async function loadBook() {
   const status = document.getElementById("status");
 
   try {
     const pdf = await pdfjsLib.getDocument(PDF_URL).promise;
-
     const pageElements = [];
 
     for (let i = 1; i <= pdf.numPages; i++) {
@@ -426,11 +418,13 @@ async function loadBook() {
     updatePageCount();
     updateTransform();
 
-} catch (error) {
-  console.error("Book loading error:", error);
+  } catch (error) {
+    console.error("Book loading error:", error);
 
-  status.textContent =
-    "Loading Error: " + (error.message || error);
+    status.textContent =
+      "पुस्तक लोड नहीं हो सकी: " +
+      (error.message || error);
+  }
 }
 
 loadBook();
