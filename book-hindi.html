@@ -8,7 +8,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -16,9 +18,12 @@ body {
   color: #59452f;
   font-family: 'Noto Serif Devanagari', serif;
   text-align: center;
+  overflow-x: hidden;
 }
 
-header { padding: 25px 12px 12px; }
+header {
+  padding: 25px 12px 12px;
+}
 
 h1 {
   color: #795a35;
@@ -48,15 +53,17 @@ header p {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding: 12px;
+  padding: 15px 8px;
   overflow: auto;
+  position: relative;
 }
 
 #book {
   margin: auto;
   visibility: hidden;
-  transform: scale(1);
+  transform: translate(0px, 0px) scale(1);
   transform-origin: center top;
+  will-change: transform;
 }
 
 .page {
@@ -92,9 +99,13 @@ button {
   font-family: inherit;
   font-size: 14px;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-button:disabled { opacity: .4; }
+button:disabled {
+  opacity: .4;
+  cursor: default;
+}
 
 #page-count {
   color: #80694c;
@@ -106,8 +117,9 @@ button:disabled { opacity: .4; }
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
-  margin: 12px 8px;
+  margin: 15px 8px;
 }
 
 .zoom-controls button {
@@ -120,6 +132,32 @@ button:disabled { opacity: .4; }
   color: #80694c;
   font-size: 13px;
   min-width: 48px;
+}
+
+.pan-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin: 15px auto 22px;
+}
+
+.pan-middle {
+  display: flex;
+  gap: 10px;
+}
+
+.pan-controls button {
+  width: 44px;
+  height: 40px;
+  padding: 5px;
+  font-size: 19px;
+}
+
+.pan-controls p {
+  color: #9a856a;
+  font-size: 12px;
+  margin: 6px 0;
 }
 
 #status {
@@ -141,10 +179,25 @@ footer {
 }
 
 @media(max-width:480px) {
-  h1 { font-size: 22px; }
-  .controls { gap: 8px; }
-  button { padding: 10px 13px; }
-  .book-area { padding: 8px 4px; }
+  h1 {
+    font-size: 22px;
+  }
+
+  .controls {
+    gap: 8px;
+  }
+
+  button {
+    padding: 10px 13px;
+  }
+
+  .book-area {
+    padding: 8px 4px;
+  }
+
+  .zoom-controls {
+    gap: 7px;
+  }
 }
 </style>
 </head>
@@ -159,7 +212,7 @@ footer {
 
 <div id="status">पुस्तक लोड हो रही है...</div>
 
-<div class="book-area">
+<div class="book-area" id="book-area">
   <div id="book"></div>
 </div>
 
@@ -176,6 +229,20 @@ footer {
   <button id="zoom-reset">रीसेट</button>
 </div>
 
+<div class="pan-controls">
+  <button id="move-up" aria-label="Move up">↑</button>
+
+  <div class="pan-middle">
+    <button id="move-left" aria-label="Move left">←</button>
+    <button id="move-center" aria-label="Reset position">⌖</button>
+    <button id="move-right" aria-label="Move right">→</button>
+  </div>
+
+  <button id="move-down" aria-label="Move down">↓</button>
+
+  <p>पुस्तक को ऊपर, नीचे और दाएँ-बाएँ करें</p>
+</div>
+
 <p class="hint">
 पन्ना पलटने के लिए कोने को खींचें या स्वाइप करें।
 </p>
@@ -190,32 +257,183 @@ footer {
 
 <script>
 const PDF_URL =
-  "books/%E0%A4%8F%E0%A4%95%20%E0%A4%B8%E0%A5%8D%E0%A4%AE%E0%A5%83%E0%A4%A4%E0%A4%BF%20%E0%A4%AC%E0%A4%A8%E0%A4%A8%E0%A5%87%20%E0%A4%B8%E0%A5%87%20%E0%A4%AA%E0%A4%B9%E0%A4%B2%E0%A5%87%20HINDI%20EDITION.pdf";
+  "books/%E0%A4%8F%E0%A4%95%20%E0%A4%B8%E0%A5%8D%E0%A4%AE%E0%A5%83%E0%A4%A4%E0%A4%BF%20%E0%A4%AC%E0%A4%A8%E0%A4%A8%E0%A5%87%20%E0%A4%AA%E0%A4%B9%E0%A4%B2%E0%A5%87%20HINDI%20EDITION.pdf";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc =
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-let pageFlip;
+let pageFlip = null;
+
 let zoom = 1;
+let panX = 0;
+let panY = 0;
 
 const MIN_ZOOM = 0.8;
 const MAX_ZOOM = 1.6;
 const ZOOM_STEP = 0.1;
+const MOVE_STEP = 40;
+
+const book = document.getElementById("book");
+
+function updateZoom() {
+  book.style.transform =
+    `translate(${panX}px, ${panY}px) scale(${zoom})`;
+
+  book.style.touchAction =
+    zoom > 1 ? "none" : "pan-y";
+
+  document.getElementById("zoom-level").textContent =
+    Math.round(zoom * 100) + "%";
+
+  document.getElementById("zoom-out").disabled =
+    zoom <= MIN_ZOOM;
+
+  document.getElementById("zoom-in").disabled =
+    zoom >= MAX_ZOOM;
+
+  const movementDisabled = zoom <= 1;
+
+  ["move-up", "move-down", "move-left", "move-right"].forEach(id => {
+    document.getElementById(id).disabled = movementDisabled;
+  });
+}
+
+function moveBook(x, y) {
+  if (zoom <= 1) return;
+
+  panX += x;
+  panY += y;
+
+  updateZoom();
+}
+
+function resetPosition() {
+  panX = 0;
+  panY = 0;
+  updateZoom();
+}
+
+// Zoom controls
+
+document.getElementById("zoom-in").onclick = () => {
+  zoom = Math.min(
+    MAX_ZOOM,
+    +(zoom + ZOOM_STEP).toFixed(1)
+  );
+
+  updateZoom();
+};
+
+document.getElementById("zoom-out").onclick = () => {
+  zoom = Math.max(
+    MIN_ZOOM,
+    +(zoom - ZOOM_STEP).toFixed(1)
+  );
+
+  if (zoom <= 1) {
+    resetPosition();
+  } else {
+    updateZoom();
+  }
+};
+
+document.getElementById("zoom-reset").onclick = () => {
+  zoom = 1;
+  panX = 0;
+  panY = 0;
+  updateZoom();
+};
+
+// Direction controls
+
+document.getElementById("move-up").onclick =
+  () => moveBook(0, -MOVE_STEP);
+
+document.getElementById("move-down").onclick =
+  () => moveBook(0, MOVE_STEP);
+
+document.getElementById("move-left").onclick =
+  () => moveBook(-MOVE_STEP, 0);
+
+document.getElementById("move-right").onclick =
+  () => moveBook(MOVE_STEP, 0);
+
+document.getElementById("move-center").onclick =
+  resetPosition;
+
+
+// Drag to move when zoomed in.
+// At normal zoom, PageFlip receives the page-turn gestures.
+
+let dragging = false;
+let dragPointerId = null;
+let startX = 0;
+let startY = 0;
+let initialX = 0;
+let initialY = 0;
+
+book.addEventListener("pointerdown", (event) => {
+  if (zoom <= 1) return;
+
+  dragging = true;
+  dragPointerId = event.pointerId;
+
+  startX = event.clientX;
+  startY = event.clientY;
+
+  initialX = panX;
+  initialY = panY;
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  book.setPointerCapture(event.pointerId);
+}, true);
+
+book.addEventListener("pointermove", (event) => {
+  if (!dragging || event.pointerId !== dragPointerId) return;
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  panX = initialX + (event.clientX - startX);
+  panY = initialY + (event.clientY - startY);
+
+  updateZoom();
+}, true);
+
+function stopDragging(event) {
+  if (!dragging || event.pointerId !== dragPointerId) return;
+
+  dragging = false;
+
+  if (book.hasPointerCapture(event.pointerId)) {
+    book.releasePointerCapture(event.pointerId);
+  }
+
+  dragPointerId = null;
+}
+
+book.addEventListener("pointerup", stopDragging, true);
+book.addEventListener("pointercancel", stopDragging, true);
+
+
+// Load PDF and create the 3D book
 
 async function loadBook() {
   const status = document.getElementById("status");
-  const book = document.getElementById("book");
 
   try {
     const pdf = await pdfjsLib.getDocument(PDF_URL).promise;
 
-    // Prepare pages without displaying the original PDF pages
-    // separately on the website.
     const pageElements = [];
 
     for (let i = 1; i <= pdf.numPages; i++) {
       const pdfPage = await pdf.getPage(i);
-      const viewport = pdfPage.getViewport({ scale: 1.5 });
+
+      const viewport = pdfPage.getViewport({
+        scale: 1.5
+      });
 
       const page = document.createElement("div");
       page.className = "page";
@@ -225,6 +443,7 @@ async function loadBook() {
       }
 
       const canvas = document.createElement("canvas");
+
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
 
@@ -257,7 +476,6 @@ async function loadBook() {
       autoSize: true
     });
 
-    // Only the PageFlip reader is placed in the visible book area.
     pageFlip.loadFromHTML(pageElements);
 
     book.style.visibility = "visible";
@@ -270,59 +488,37 @@ async function loadBook() {
       document.getElementById("page-count").textContent =
         (current + 1) + " / " + total;
 
-      document.getElementById("prev").disabled = current === 0;
+      document.getElementById("prev").disabled =
+        current === 0;
+
       document.getElementById("next").disabled =
         current === total - 1;
     }
 
     pageFlip.on("flip", updateControls);
 
-    document.getElementById("prev").onclick = () =>
+    document.getElementById("prev").onclick = () => {
       pageFlip.flipPrev();
+    };
 
-    document.getElementById("next").onclick = () =>
+    document.getElementById("next").onclick = () => {
       pageFlip.flipNext();
+    };
 
     updateControls();
+    updateZoom();
 
   } catch (error) {
     console.error("Book loading error:", error);
+
     status.textContent =
       "पुस्तक लोड नहीं हो सकी। कृपया इंटरनेट कनेक्शन जाँचें और पृष्ठ दोबारा खोलें।";
   }
 }
 
-function updateZoom() {
-  const book = document.getElementById("book");
-
-  book.style.transform = "scale(" + zoom + ")";
-  document.getElementById("zoom-level").textContent =
-    Math.round(zoom * 100) + "%";
-
-  document.getElementById("zoom-out").disabled =
-    zoom <= MIN_ZOOM;
-
-  document.getElementById("zoom-in").disabled =
-    zoom >= MAX_ZOOM;
-}
-
-document.getElementById("zoom-in").onclick = () => {
-  zoom = Math.min(MAX_ZOOM, +(zoom + ZOOM_STEP).toFixed(1));
-  updateZoom();
-};
-
-document.getElementById("zoom-out").onclick = () => {
-  zoom = Math.max(MIN_ZOOM, +(zoom - ZOOM_STEP).toFixed(1));
-  updateZoom();
-};
-
-document.getElementById("zoom-reset").onclick = () => {
-  zoom = 1;
-  updateZoom();
-};
-
 loadBook();
 updateZoom();
+
 </script>
 
 </body>
