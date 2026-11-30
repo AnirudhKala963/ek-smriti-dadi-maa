@@ -8,9 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -21,9 +19,7 @@ body {
   overflow-x: hidden;
 }
 
-header {
-  padding: 25px 12px 12px;
-}
+header { padding: 25px 12px 12px; }
 
 h1 {
   color: #795a35;
@@ -94,6 +90,81 @@ header p {
   margin: 12px 0;
 }
 
+/* Reader control bar */
+
+.reader-controls {
+  width: min(420px, calc(100% - 32px));
+  margin: 12px auto 20px;
+  padding: 15px 16px;
+  background: #fffaf1;
+  border: 1px solid #e2d2b5;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgba(100, 75, 40, 0.08);
+}
+
+.zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.control-button {
+  border: 1px solid #c9ad7c;
+  background: #f8f0e2;
+  color: #795a35;
+  border-radius: 10px;
+  min-width: 42px;
+  height: 40px;
+  font-size: 21px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.control-button:active {
+  background: #ead9bb;
+}
+
+.zoom-slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: #9a7545;
+  cursor: pointer;
+  height: 30px;
+  touch-action: pan-x;
+}
+
+.zoom-value {
+  color: #80694c;
+  font-size: 12px;
+  min-width: 43px;
+  text-align: right;
+}
+
+.navigation-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.navigation-button {
+  flex: 1;
+  border: 1px solid #c5a66f;
+  border-radius: 22px;
+  padding: 10px 12px;
+  background: #f8f0e2;
+  color: #795a35;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.navigation-button:disabled,
+.control-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .hint {
   color: #9a856a;
   font-size: 12px;
@@ -108,12 +179,12 @@ footer {
 }
 
 @media(max-width:480px) {
-  h1 {
-    font-size: 22px;
-  }
+  h1 { font-size: 22px; }
 
-  .book-area {
-    padding: 8px 4px;
+  .book-area { padding: 8px 4px; }
+
+  .reader-controls {
+    padding: 12px;
   }
 }
 </style>
@@ -134,6 +205,39 @@ footer {
 </div>
 
 <div id="page-count"></div>
+
+<div class="reader-controls">
+
+  <div class="zoom-row">
+    <button class="control-button" id="zoom-out" aria-label="Zoom out">−</button>
+
+    <input
+      type="range"
+      id="zoom-slider"
+      class="zoom-slider"
+      min="1"
+      max="3"
+      step="0.05"
+      value="1"
+      aria-label="Zoom level"
+    >
+
+    <button class="control-button" id="zoom-in" aria-label="Zoom in">+</button>
+
+    <span class="zoom-value" id="zoom-value">100%</span>
+  </div>
+
+  <div class="navigation-row">
+    <button class="navigation-button" id="previous-page">
+      ← Previous
+    </button>
+
+    <button class="navigation-button" id="next-page">
+      Next →
+    </button>
+  </div>
+
+</div>
 
 <p class="hint">
 पन्ना पलटने के लिए उँगली से स्वाइप करें।<br>
@@ -159,6 +263,13 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 const book = document.getElementById("book");
 const bookArea = document.getElementById("book-area");
 
+const zoomSlider = document.getElementById("zoom-slider");
+const zoomValue = document.getElementById("zoom-value");
+const zoomInButton = document.getElementById("zoom-in");
+const zoomOutButton = document.getElementById("zoom-out");
+const previousButton = document.getElementById("previous-page");
+const nextButton = document.getElementById("next-page");
+
 let pageFlip = null;
 let zoom = 1;
 let panX = 0;
@@ -168,16 +279,35 @@ const MIN_ZOOM = 1;
 const MAX_ZOOM = 3;
 
 function isZoomed() {
-  return zoom > 1.01;
+  return zoom > 1.001;
 }
 
 function updateTransform() {
   book.style.transform =
     `translate(${panX}px, ${panY}px) scale(${zoom})`;
 
-  // Zoomed reading: reserve gestures for zoom and pan.
-  // Normal reading: allow the page-turn library to receive swipes.
+  // Prevent accidental page turns while zoomed.
   book.style.touchAction = isZoomed() ? "none" : "pan-y";
+
+  zoomSlider.value = zoom;
+  zoomValue.textContent = Math.round(zoom * 100) + "%";
+
+  previousButton.disabled = isZoomed() || !pageFlip;
+  nextButton.disabled = isZoomed() || !pageFlip;
+
+  zoomOutButton.disabled = zoom <= MIN_ZOOM;
+  zoomInButton.disabled = zoom >= MAX_ZOOM;
+}
+
+function setZoom(newZoom) {
+  zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, newZoom));
+
+  if (zoom === 1) {
+    panX = 0;
+    panY = 0;
+  }
+
+  updateTransform();
 }
 
 function updatePageCount() {
@@ -189,6 +319,33 @@ function updatePageCount() {
   document.getElementById("page-count").textContent =
     current + " / " + total;
 }
+
+function turnNextPage() {
+  if (!pageFlip || isZoomed()) return;
+  pageFlip.flipNext();
+}
+
+function turnPreviousPage() {
+  if (!pageFlip || isZoomed()) return;
+  pageFlip.flipPrev();
+}
+
+// Zoom controls
+
+zoomInButton.addEventListener("click", () => {
+  setZoom(zoom + 0.25);
+});
+
+zoomOutButton.addEventListener("click", () => {
+  setZoom(zoom - 0.25);
+});
+
+zoomSlider.addEventListener("input", event => {
+  setZoom(Number(event.target.value));
+});
+
+nextButton.addEventListener("click", turnNextPage);
+previousButton.addEventListener("click", turnPreviousPage);
 
 // Gesture handling
 
@@ -245,8 +402,8 @@ function startDrag(point) {
   dragStartPanY = panY;
 }
 
-// While zoomed, stop PageFlip's touch and mouse handlers.
-// This lets the existing pointer gestures handle pinch and pan.
+// Capture touch/mouse events before PageFlip receives them,
+// but only while the reader is zoomed in.
 function blockPageFlipGesture(event) {
   if (!isZoomed()) return;
 
@@ -333,8 +490,8 @@ book.addEventListener("pointermove", event => {
 
     zoom = newZoom;
 
-    if (!isZoomed()) {
-      zoom = 1;
+    if (zoom <= MIN_ZOOM) {
+      zoom = MIN_ZOOM;
       panX = 0;
       panY = 0;
     }
