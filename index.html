@@ -613,110 +613,86 @@ footer {
     © 2026 | एक स्मृति बनने से पहले
 </footer>
 
-
 <script>
-const COUNTER_URL = "https://script.google.com/macros/s/AKfycbzid6o5buFCMoFMy3aai_L459aozRRYBv7uURSKvJyR3TDc06SzJ6XcGZYwHDl8meHY/exec";
+const COUNTER_URL = "https://script.google.com/macros/s/AKfycbzid6o5buFCMoFMy3aai_L459aoRzRYBv7uURSKvJyR3TDc06SzJ6XcGZYwHDl8meHY/exec";
 
 let bouquetCount = 0;
 let requestNumber = 0;
-let fallbackDiyaDeviceId = null;
 
-function createRequestId() {
-    return "r" + Date.now() + "_" +
-        Math.random().toString(36).slice(2, 12);
+function updateCounters(data) {
+    if (!data) return;
+
+    document.getElementById("visitorCount").textContent =
+        data.visitors ?? 0;
+
+    document.getElementById("diyaCount").textContent =
+        data.diyas ?? 0;
+
+    document.getElementById("flowerCount").textContent =
+        data.flowers ?? 0;
 }
 
-function jsonpRequest(params, callback, timeout = 7000) {
-    const callbackName = "ekSmritiCallback" + (++requestNumber);
+/* IMPROVED COUNTER READING WITH RETRIES */
+
+function readCounters(attempt = 0) {
+    const callback = "ekSmritiRead" + (++requestNumber);
     const script = document.createElement("script");
+
     let completed = false;
 
     function cleanup() {
-        delete window[callbackName];
+        delete window[callback];
         script.remove();
     }
 
-    function finish(error, data) {
+    function retry() {
         if (completed) return;
+
         completed = true;
-        clearTimeout(timer);
         cleanup();
-        callback(error, data);
-    }
 
-    window[callbackName] = function(data) {
-        finish(null, data);
-    };
-
-    script.onerror = function() {
-        finish(new Error("Network request failed"));
-    };
-
-    const query = Object.keys(params)
-        .map(key => encodeURIComponent(key) + "=" +
-            encodeURIComponent(params[key]))
-        .join("&");
-
-    script.src = COUNTER_URL + "?" + query +
-        "&callback=" + encodeURIComponent(callbackName) +
-        "&_=" + Date.now();
-
-    const timer = setTimeout(function() {
-        finish(new Error("Request timed out"));
-    }, timeout);
-
-    document.body.appendChild(script);
-}
-
-/* READ COUNTERS */
-
-function readCounters(attempt = 0) {
-    jsonpRequest({ action: "counts" }, function(error, data) {
-        if (!error && data &&
-            typeof data.visitors !== "undefined" &&
-            typeof data.diyas !== "undefined" &&
-            typeof data.flowers !== "undefined") {
-
-            document.getElementById("visitorCount").textContent =
-                data.visitors;
-
-            document.getElementById("diyaCount").textContent =
-                data.diyas;
-
-            document.getElementById("flowerCount").textContent =
-                data.flowers;
-
-        } else if (attempt < 3) {
+        if (attempt < 3) {
             setTimeout(function() {
                 readCounters(attempt + 1);
             }, 1500);
         }
-    });
-}
+    }
 
-/* CHECK WHETHER GOOGLE SHEETS SAVED A REQUEST */
+    window[callback] = function(data) {
+        if (completed) return;
 
-function checkSubmission(id, callback) {
-    jsonpRequest({
-        action: "status",
-        id: id
-    }, function(error, data) {
-        if (error) {
-            callback(false, false);
+        if (
+            data &&
+            typeof data.visitors !== "undefined" &&
+            typeof data.diyas !== "undefined" &&
+            typeof data.flowers !== "undefined"
+        ) {
+            completed = true;
+            updateCounters(data);
+            cleanup();
         } else {
-            callback(true, !!(data && data.saved));
+            retry();
         }
-    });
+    };
+
+    script.onerror = retry;
+
+    script.src =
+        COUNTER_URL +
+        "?callback=" + encodeURIComponent(callback) +
+        "&_=" + Date.now();
+
+    document.body.appendChild(script);
+
+    setTimeout(retry, 10000);
 }
 
-/* SEND A POST REQUEST AND CHECK ITS SAVED STATUS */
+/* SEND COUNTER ACTION */
 
-function sendPost(fields, onSuccess, onFailure) {
-    const id = createRequestId();
+function sendCounterAction(action, device) {
+    const frameName = "ekSmritiFrame" + (++requestNumber);
 
-    const frameName = "ekSmritiFrame" + id;
     const frame = document.createElement("iframe");
-
     frame.name = frameName;
     frame.style.display = "none";
     document.body.appendChild(frame);
@@ -735,108 +711,40 @@ function sendPost(fields, onSuccess, onFailure) {
         form.appendChild(input);
     }
 
-    addField("id", id);
+    addField("action", action);
 
-    Object.keys(fields).forEach(function(key) {
-        addField(key, fields[key]);
-    });
+    if (device) {
+        addField("device", device);
+    }
 
     document.body.appendChild(form);
+    form.submit();
+    form.remove();
 
-    let finished = false;
-    let attempts = 0;
+    setTimeout(readCounters, 1500);
+    setTimeout(readCounters, 3500);
 
-    function cleanup() {
-        form.remove();
+    setTimeout(function() {
         frame.remove();
-    }
-
-    function finish(success) {
-        if (finished) return;
-
-        finished = true;
-        cleanup();
-
-        if (success) {
-            onSuccess();
-        } else {
-            onFailure();
-        }
-    }
-
-    function pollStatus() {
-        if (finished) return;
-
-        attempts++;
-
-        checkSubmission(id, function(checked, saved) {
-            if (finished) return;
-
-            if (checked && saved) {
-                finish(true);
-                return;
-            }
-
-            if (attempts >= 12) {
-                finish(false);
-                return;
-            }
-
-            setTimeout(pollStatus, 1200);
-        });
-    }
-
-    try {
-        form.submit();
-        setTimeout(pollStatus, 1000);
-
-        // Final safety timeout
-        setTimeout(function() {
-            finish(false);
-        }, 18000);
-
-    } catch (error) {
-        finish(false);
-    }
+    }, 10000);
 }
 
 /* DIYA DEVICE ID */
 
 function getDiyaDeviceId() {
-    try {
-        let id = localStorage.getItem("ekSmritiDiyaDevice");
+    let id = localStorage.getItem("ekSmritiDiyaDevice");
 
-        if (!id) {
-            id = "d" + createRequestId();
-            localStorage.setItem("ekSmritiDiyaDevice", id);
-        }
+    if (!id) {
+        id = "d" + (
+            window.crypto && crypto.randomUUID
+                ? crypto.randomUUID()
+                : Math.random().toString(36).slice(2) + Date.now()
+        );
 
-        return id;
-
-    } catch (error) {
-        if (!fallbackDiyaDeviceId) {
-            fallbackDiyaDeviceId = "d" + createRequestId();
-        }
-
-        return fallbackDiyaDeviceId;
+        localStorage.setItem("ekSmritiDiyaDevice", id);
     }
-}
 
-function hasOfferedDiya() {
-    try {
-        return localStorage.getItem("ekSmritiDiyaOffered") === "yes";
-    } catch (error) {
-        return false;
-    }
-}
-
-function markDiyaOffered() {
-    try {
-        localStorage.setItem("ekSmritiDiyaOffered", "yes");
-    } catch (error) {
-        // The server still protects against repeat offerings
-        // using the device ID whenever browser storage is available.
-    }
+    return id;
 }
 
 /* LIGHT DIYA */
@@ -844,39 +752,27 @@ function markDiyaOffered() {
 function lightDiya() {
     document.getElementById("diyaDisplay").classList.add("show");
 
-    const message = document.getElementById("offeringMessage");
-
-    if (hasOfferedDiya()) {
-        message.textContent =
+    if (localStorage.getItem("ekSmritiDiyaOffered")) {
+        document.getElementById("offeringMessage").textContent =
             "🪔 आपने पहले ही दादी माँ की स्मृति में दीप अर्पित किया है।";
+
         readCounters();
         return;
     }
 
-    message.textContent = "🪔 आपका दीप अर्पित किया जा रहा है...";
+    localStorage.setItem("ekSmritiDiyaOffered", "yes");
 
-    sendPost({
-        action: "diya",
-        device: getDiyaDeviceId()
-    }, function() {
-        markDiyaOffered();
+    sendCounterAction("diya", getDiyaDeviceId());
 
-        message.textContent =
-            "🪔 आपकी श्रद्धा का दीप दादी माँ की स्मृति में।";
-
-        readCounters();
-
-    }, function() {
-        message.textContent =
-            "दीप अर्पित करने की पुष्टि नहीं हो सकी। कृपया थोड़ी देर बाद जाँचें।";
-
-        readCounters();
-    });
+    document.getElementById("offeringMessage").textContent =
+        "🪔 आपकी श्रद्धा का दीप दादी माँ की स्मृति में।";
 }
 
 /* OFFER FLOWER */
 
 function offerFlower() {
+    sendCounterAction("flower");
+
     const layer = document.getElementById("petalLayer");
 
     for (let i = 0; i < 5; i++) {
@@ -899,23 +795,8 @@ function offerFlower() {
     document.getElementById("bouquet").textContent =
         "💐" + "🌸".repeat(bouquetCount);
 
-    const message = document.getElementById("offeringMessage");
-    message.textContent = "🌸 पुष्प अर्पित किए जा रहे हैं...";
-
-    sendPost({
-        action: "flower"
-    }, function() {
-        message.textContent =
-            "🌸 दादी माँ की स्मृति में सादर पुष्पांजलि।";
-
-        readCounters();
-
-    }, function() {
-        message.textContent =
-            "पुष्प अर्पित करने की पुष्टि नहीं हो सकी। कृपया थोड़ी देर बाद जाँचें।";
-
-        readCounters();
-    });
+    document.getElementById("offeringMessage").textContent =
+        "🌸 दादी माँ की स्मृति में सादर पुष्पांजलि।";
 }
 
 /* THANK YOU POPUP */
@@ -935,7 +816,6 @@ function submitVisitorMessage(event) {
 
     const name = document.getElementById("visitorName").value.trim();
     const message = document.getElementById("visitorMessage").value.trim();
-
     const button = document.getElementById("submitMessageBtn");
     const status = document.getElementById("messageStatus");
 
@@ -953,31 +833,65 @@ function submitVisitorMessage(event) {
     button.textContent = "भेजा जा रहा है...";
     status.textContent = "कृपया प्रतीक्षा करें...";
 
-    sendPost({
-        action: "message",
-        name: name,
-        message: message
-    }, function() {
-        button.disabled = false;
-        button.textContent = "संदेश भेजें";
+    const frameName = "ekSmritiMessageFrame" + Date.now();
+    const frame = document.createElement("iframe");
 
-        document.getElementById("messageForm").reset();
+    frame.name = frameName;
+    frame.style.display = "none";
+    document.body.appendChild(frame);
 
-        status.textContent =
-            "❤️ आपका संदेश सफलतापूर्वक सुरक्षित हो गया है।";
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = COUNTER_URL;
+    form.target = frameName;
+    form.style.display = "none";
 
-        showThankYouPopup();
+    function addField(fieldName, value) {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = fieldName;
+        input.value = value;
+        form.appendChild(input);
+    }
 
-    }, function() {
+    addField("action", "message");
+    addField("name", name);
+    addField("message", message);
+
+    document.body.appendChild(form);
+
+    let finished = false;
+
+    function cleanup() {
+        form.remove();
+        frame.remove();
+    }
+
+    function failSubmission() {
+        if (finished) return;
+
+        finished = true;
+
         button.disabled = false;
         button.textContent = "फिर से प्रयास करें";
 
         status.textContent =
-            "संदेश सुरक्षित होने की पुष्टि नहीं मिल सकी। कृपया 'दिल की बात' पृष्ठ पर जाँच लें कि संदेश पहले से दिखाई तो नहीं दे रहा।";
-    });
-}
+            "संदेश भेजने की पुष्टि नहीं हो सकी। कृपया कुछ देर बाद फिर प्रयास करें।";
 
-/* EVENT LISTENERS */
+        cleanup();
+    }
+
+    frame.addEventListener("load", function() {
+        if (frame.dataset.ready === "yes") {
+            // Cross-origin iframe load is not reliable proof of saving.
+        }
+    });
+
+    frame.dataset.ready = "yes";
+    form.submit();
+
+    setTimeout(failSubmission, 10000);
+}
 
 document.getElementById("messageForm").addEventListener(
     "submit",
@@ -987,25 +901,19 @@ document.getElementById("messageForm").addEventListener(
 document.getElementById("thankYouPopup").addEventListener(
     "click",
     function(event) {
-        if (event.target === this) {
-            closeThankYouPopup();
-        }
+        if (event.target === this) closeThankYouPopup();
     }
 );
 
 /* INITIAL PAGE LOAD */
 
 window.addEventListener("load", function() {
+    // Read the existing saved totals immediately.
     readCounters();
 
-    sendPost({
-        action: "visit"
-    }, function() {
-        readCounters();
-    }, function() {
-        // Keep the page usable even if visitor counting fails.
-        readCounters();
-    });
+    // Record this visit. The existing delayed reads will
+    // retrieve the updated totals after the visit request.
+    sendCounterAction("visit");
 });
 </script>
 
