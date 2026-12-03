@@ -1,1 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before She Became a Memory | English Edition</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f5efe3;
+  color: #59452f;
+  font-family: 'Cormorant Garamond', serif;
+  text-align: center;
+  overflow-x: hidden;
+}
+
+header { padding: 25px 12px 12px; }
+
+h1 {
+  color: #795a35;
+  font-size: 30px;
+  margin: 5px;
+}
+
+header p {
+  color: #927b5c;
+  font-size: 16px;
+}
+
+.back {
+  display: inline-block;
+  margin: 12px;
+  padding: 8px 18px;
+  border: 1px solid #c5a66f;
+  border-radius: 25px;
+  color: #795a35;
+  text-decoration: none;
+  font-size: 15px;
+}
+
+.book-area {
+  width: 100%;
+  min-height: 65vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 15px 8px;
+  overflow: auto;
+  position: relative;
+  touch-action: pan-y;
+}
+
+#book {
+  margin: auto;
+  visibility: hidden;
+  transform: translate(0px, 0px) scale(1);
+  transform-origin: center top;
+  will-change: transform;
+}
+
+.page {
+  background: #fffdf8;
+  overflow: hidden;
+  border: 1px solid #e4d7bd;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.page canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#status {
+  color: #856e50;
+  padding: 20px;
+  font-size: 16px;
+}
+
+#page-count {
+  color: #80694c;
+  font-size: 14px;
+  margin: 12px 0;
+}
+
+.reader-controls {
+  width: min(420px, calc(100% - 32px));
+  margin: 12px auto 20px;
+  padding: 15px 16px;
+  background: #fffaf1;
+  border: 1px solid #e2d2b5;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgba(100, 75, 40, 0.08);
+}
+
+.zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.control-button {
+  border: 1px solid #c9ad7c;
+  background: #f8f0e2;
+  color: #795a35;
+  border-radius: 10px;
+  min-width: 42px;
+  height: 40px;
+  font-size: 21px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.zoom-slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: #9a7545;
+  cursor: pointer;
+  height: 30px;
+}
+
+.zoom-value {
+  color: #80694c;
+  font-size: 13px;
+  min-width: 43px;
+  text-align: right;
+}
+
+.navigation-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.navigation-button {
+  flex: 1;
+  border: 1px solid #c5a66f;
+  border-radius: 22px;
+  padding: 10px 12px;
+  background: #f8f0e2;
+  color: #795a35;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.navigation-button:disabled,
+.control-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hint {
+  color: #9a856a;
+  font-size: 14px;
+  line-height: 1.9;
+  padding: 0 12px 25px;
+}
+
+footer {
+  padding: 20px;
+  color: #927b5c;
+  font-size: 14px;
+}
+
+@media(max-width:480px) {
+  h1 { font-size: 25px; }
+  .book-area { padding: 8px 4px; }
+  .reader-controls { padding: 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Before She Became a Memory</h1>
+  <p>English Edition · In Loving Memory of Dadi Maa</p>
+  <a class="back" href="editions.html">← All Editions</a>
+</header>
+
+<div id="status">Loading your book...</div>
+
+<div class="book-area" id="book-area">
+  <div id="book"></div>
+</div>
+
+<div id="page-count"></div>
+
+<div class="reader-controls">
+  <div class="zoom-row">
+    <button class="control-button" id="zoom-out" aria-label="Zoom out">−</button>
+
+    <input type="range" id="zoom-slider" class="zoom-slider"
+      min="1" max="3" step="0.05" value="1" aria-label="Zoom level">
+
+    <button class="control-button" id="zoom-in" aria-label="Zoom in">+</button>
+
+    <span class="zoom-value" id="zoom-value">100%</span>
+  </div>
+
+  <div class="navigation-row">
+    <button class="navigation-button" id="previous-page">← Previous</button>
+    <button class="navigation-button" id="next-page">Next →</button>
+  </div>
+</div>
+
+<p class="hint">
+  Swipe to turn pages.<br>
+  Pinch with two fingers to zoom in or out.<br>
+  When zoomed in, drag with one finger to move the book.
+</p>
+
+<footer>
+  With love and remembrance<br>
+  Before She Became a Memory
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
+
+<script>
+const PDF_URL =
+  "books/Before%20She%20Became%20a%20Memory%20English_Edition.pdf";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const book = document.getElementById("book");
+
+const zoomSlider = document.getElementById("zoom-slider");
+const zoomValue = document.getElementById("zoom-value");
+const zoomInButton = document.getElementById("zoom-in");
+const zoomOutButton = document.getElementById("zoom-out");
+const previousButton = document.getElementById("previous-page");
+const nextButton = document.getElementById("next-page");
+
+let pageFlip = null;
+let zoom = 1;
+let panX = 0;
+let panY = 0;
+
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 3;
+
+function isZoomed() {
+  return zoom > 1.001;
+}
+
+function updateTransform() {
+  book.style.transform =
+    `translate(${panX}px, ${panY}px) scale(${zoom})`;
+
+  book.style.touchAction = isZoomed() ? "none" : "pan-y";
+
+  zoomSlider.value = zoom;
+  zoomValue.textContent = Math.round(zoom * 100) + "%";
+
+  previousButton.disabled = isZoomed() || !pageFlip;
+  nextButton.disabled = isZoomed() || !pageFlip;
+
+  zoomOutButton.disabled = zoom <= MIN_ZOOM;
+  zoomInButton.disabled = zoom >= MAX_ZOOM;
+}
+
+function setZoom(newZoom) {
+  zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, newZoom));
+
+  if (zoom === 1) {
+    panX = 0;
+    panY = 0;
+  }
+
+  updateTransform();
+}
+
+function updatePageCount() {
+  if (!pageFlip) return;
+
+  const current = pageFlip.getCurrentPageIndex() + 1;
+  const total = pageFlip.getPageCount();
+
+  document.getElementById("page-count").textContent =
+    current + " / " + total;
+}
+
+zoomInButton.addEventListener("click", () => setZoom(zoom + 0.25));
+zoomOutButton.addEventListener("click", () => setZoom(zoom - 0.25));
+zoomSlider.addEventListener("input", event => setZoom(Number(event.target.value)));
+
+nextButton.addEventListener("click", () => {
+  if (pageFlip && !isZoomed()) pageFlip.flipNext();
+});
+
+previousButton.addEventListener("click", () => {
+  if (pageFlip && !isZoomed()) pageFlip.flipPrev();
+});
+
+const activePointers = new Map();
+let gestureMode = null;
+let pinchStartDistance = 0;
+let pinchStartZoom = 1;
+let pinchStartPanX = 0;
+let pinchStartPanY = 0;
+let pinchStartMidX = 0;
+let pinchStartMidY = 0;
+let dragStartX = 0;
+let dragStartY = 0;
+let dragStartPanX = 0;
+let dragStartPanY = 0;
+
+function getDistance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function getMidpoint(a, b) {
+  return {
+    x: (a.x + b.x) / 2,
+    y: (a.y + b.y) / 2
+  };
+}
+
+function startPinch() {
+  const points = Array.from(activePointers.values());
+  if (points.length < 2) return;
+
+  const midpoint = getMidpoint(points[0], points[1]);
+
+  pinchStartDistance = Math.max(getDistance(points[0], points[1]), 1);
+  pinchStartZoom = zoom;
+  pinchStartPanX = panX;
+  pinchStartPanY = panY;
+  pinchStartMidX = midpoint.x;
+  pinchStartMidY = midpoint.y;
+
+  gestureMode = "pinch";
+}
+
+function startDrag(point) {
+  gestureMode = "drag";
+  dragStartX = point.x;
+  dragStartY = point.y;
+  dragStartPanX = panX;
+  dragStartPanY = panY;
+}
+
+function blockPageFlipGesture(event) {
+  if (!isZoomed()) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}
+
+["touchstart", "touchmove", "touchend", "touchcancel"].forEach(type => {
+  book.addEventListener(type, blockPageFlipGesture, {
+    capture: true,
+    passive: false
+  });
+});
+
+["mousedown", "mousemove", "mouseup", "click"].forEach(type => {
+  book.addEventListener(type, blockPageFlipGesture, true);
+});
+
+book.addEventListener("pointerdown", event => {
+  activePointers.set(event.pointerId, {
+    x: event.clientX,
+    y: event.clientY
+  });
+
+  if (activePointers.size >= 2) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    startPinch();
+    return;
+  }
+
+  if (isZoomed()) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    startDrag({x: event.clientX, y: event.clientY});
+  }
+}, true);
+
+book.addEventListener("pointermove", event => {
+  if (!activePointers.has(event.pointerId)) return;
+
+  activePointers.set(event.pointerId, {
+    x: event.clientX,
+    y: event.clientY
+  });
+
+  if (activePointers.size >= 2) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    if (gestureMode !== "pinch") {
+      startPinch();
+      return;
+    }
+
+    const points = Array.from(activePointers.values());
+    const midpoint = getMidpoint(points[0], points[1]);
+    const currentDistance = Math.max(getDistance(points[0], points[1]), 1);
+
+    const newZoom = Math.min(
+      MAX_ZOOM,
+      Math.max(MIN_ZOOM,
+        pinchStartZoom * (currentDistance / pinchStartDistance))
+    );
+
+    const ratio = newZoom / pinchStartZoom;
+
+    panX = midpoint.x - pinchStartMidX + pinchStartPanX * ratio;
+    panY = midpoint.y - pinchStartMidY + pinchStartPanY * ratio;
+    zoom = newZoom;
+
+    if (zoom <= MIN_ZOOM) {
+      zoom = MIN_ZOOM;
+      panX = 0;
+      panY = 0;
+    }
+
+    updateTransform();
+    return;
+  }
+
+  if (gestureMode === "drag" && isZoomed()) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    panX = dragStartPanX + event.clientX - dragStartX;
+    panY = dragStartPanY + event.clientY - dragStartY;
+
+    updateTransform();
+  }
+}, true);
+
+function finishPointer(event) {
+  activePointers.delete(event.pointerId);
+
+  if (activePointers.size === 0) {
+    gestureMode = null;
+    return;
+  }
+
+  if (activePointers.size === 1 && isZoomed()) {
+    startDrag(Array.from(activePointers.values())[0]);
+  } else {
+    gestureMode = null;
+  }
+}
+
+book.addEventListener("pointerup", finishPointer, true);
+book.addEventListener("pointercancel", finishPointer, true);
+
+async function loadBook() {
+  const status = document.getElementById("status");
+
+  try {
+    const pdf = await pdfjsLib.getDocument(PDF_URL).promise;
+    const pageElements = [];
+
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const pdfPage = await pdf.getPage(i);
+      const viewport = pdfPage.getViewport({scale: 1.5});
+
+      const page = document.createElement("div");
+      page.className = "page";
+
+      if (i === 1 || i === pdf.numPages) {
+        page.dataset.density = "hard";
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+
+      page.appendChild(canvas);
+      pageElements.push(page);
+
+      await pdfPage.render({
+        canvasContext: canvas.getContext("2d"),
+        viewport: viewport
+      }).promise;
+
+      status.textContent = "Preparing book: " + i + " / " + pdf.numPages;
+    }
+
+    pageFlip = new St.PageFlip(book, {
+      width: 340,
+      height: 480,
+      size: "stretch",
+      minWidth: 280,
+      maxWidth: 500,
+      minHeight: 390,
+      maxHeight: 700,
+      showCover: true,
+      drawShadow: true,
+      maxShadowOpacity: 0.45,
+      flippingTime: 1000,
+      usePortrait: true,
+      mobileScrollSupport: false,
+      autoSize: true
+    });
+
+    pageFlip.loadFromHTML(pageElements);
+
+    book.style.visibility = "visible";
+    status.style.display = "none";
+
+    pageFlip.on("flip", updatePageCount);
+
+    updatePageCount();
+    updateTransform();
+
+  } catch (error) {
+    console.error("Book loading error:", error);
+    status.textContent =
+      "The book could not be loaded: " + (error.message || error);
+  }
+}
+
+loadBook();
+</script>
+
+</body>
+</html>
 
